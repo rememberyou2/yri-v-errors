@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YRi-V 錯誤訊息查詢</title>
+<style>__CSS__
+#cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 6px 14px}#cats button,#io button,#io label{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}#cats button[aria-pressed=true]{background:#101316;color:#fff;border-color:#101316}
+#ns text{font:600 19px "Noto Sans TC","Microsoft JhengHei",sans-serif;fill:revert-layer}
+#none{padding:16px 18px;background:var(--bg);border-radius:4px;margin:18px 0 0}.noani .stage{display:none}#none[hidden]{display:none}
+#io{margin:0 6px 18px;padding:14px;background:var(--pan);border-radius:4px}#io h2{margin:0 0 4px;color:var(--ink);font-size:17px}#io p{font-size:14px;line-height:1.5;color:var(--mut)}#io label{display:inline-flex;align-items:center;font-weight:700;border-color:var(--ink)}#io label:focus-within{outline:3px solid #3a8dff;outline-offset:2px}#io input{position:absolute;opacity:0;width:1px;height:1px}#io .row{display:flex;flex-wrap:wrap;gap:8px}#ios{margin:8px 0 0}#ios:empty{display:none}#io.drag{outline:3px dashed #3a8dff}
+#list small{display:block;font-size:14px;color:var(--mut)}#list [aria-current=true] small{color:#c5ced4}#code{white-space:nowrap}#code.t{font-size:clamp(34px,5vw,56px)}
+</style></head><body>
+<header><h1>YRi-V 錯誤訊息查詢</h1><form role="search"><input id="q" type="search" autocomplete="off" aria-label="輸入訊息文字或代碼" placeholder="輸入訊息文字，例：標記、橋接、相機、校正"></form><p class="by"><b><span style="color:#4da3ff">VIC</span> 製作</b><time datetime="2026-12-30">2026/12/30</time></p></header>
+<main><aside><section id="io"><h2>用機台履歷查代碼</h2><p>載入機台的 ErrLog.csv，就能用代碼查詢，也看得到發生次數。檔案只在這台電腦讀取，不會上傳。</p><div class="row"><label><input type="file" id="file" accept=".csv,.txt">載入 ErrLog.csv</label><button id="clr" hidden>清除履歷</button></div><p id="ios" role="status"></p></section>
+<h2>依類別找</h2><div id="cats"></div><h2 id="lt" aria-live="polite"></h2><div id="list"></div>
+</aside>
+<article id="art"><div class="head"><div id="code"></div><div><h2 id="zh"></h2><div id="en"></div><p id="meta"></p></div></div>
+<p id="none" hidden>這則訊息的文字對不到任何動畫。請把代碼、原文和發生時間記下來，查機台操作手冊或聯絡原廠。</p>
+<div class="stage"><div class="v3" id="v3"><canvas id="c3" aria-label="YRi-V 立體動畫，可拖曳轉動視角" role="img"></canvas><div class="lb" id="l3"></div><div class="vc"><button id="vf" aria-pressed="true">看內部</button><button id="va" aria-pressed="false">看全機</button><button id="vk" hidden>看後面</button><button id="zi" aria-label="放大">＋</button><button id="zo" aria-label="縮小">－</button></div></div>
+<div class="bar"><button id="bad" aria-pressed="true">異常狀況</button><button id="ok" aria-pressed="false">正常動作</button><button id="prev">上一步</button><button id="play">暫停</button><button id="next">下一步</button><button id="slow" aria-pressed="false">慢速</button><small id="kind"></small></div>
+<div id="near"><div id="why" role="group" aria-label="可能原因" hidden></div><div class="nv"><h3 id="nt"></h3><svg id="ns" viewBox="0 40 480 260" role="img" aria-labelledby="nt cd"><g id="ng"></g></svg></div>
+<div id="cap"><b id="cn"></b><strong id="ct"></strong><p id="cd"></p><small>動畫和數值都是示意，不是你機台的設定值。</small></div></div>
+<ol id="steps"></ol></div>
+<div class="cols"><section id="off"></section><section id="chk"></section></div></article></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let T=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+__E3__
+__NEAR__
+__TOPICS__
+let M3=null;try{M3=Yri3($('c3'))}catch(e){console.error(e)}if(!M3)$('v3').hidden=true;
+const ease=k=>k<.5?2*k*k:1-2*(1-k)*(1-k);
+/* cur.t 主題；cur.r 履歷中的一筆訊息（可為 null） */
+let cur={t:null,r:null,good:false,ci:0,why:''},slow=false,steps=[],states=[],i=0,t0=0,run=!still,last=0,F=null,snap=true;
+function load(){const c=cur.t;if(!c)return;const ca=!cur.good&&c.c?c.c[cur.ci]:null;cur.why=cur.good?'':ca?ca[1]:c.one||'';steps=cur.good?c.ok:c.s;
+ if(ca)steps=steps.map((x,n)=>{const o=ca[3][n];return o?[x[0],o[2]||x[1],{...x[2],...o[1]},x[3],o[0]]:x});
+ $('why').hidden=!ca;$('why').innerHTML=ca?`<span>${c.ng?'先分辨':'可能原因'}</span>`+c.c.map((x,n)=>`<button data-c="${n}" aria-pressed="${n===cur.ci}">${x[0]}</button>`).join(''):'';
+ let s={...P0,...(cur.good?c.oi||c.i:c.i),w:c.near};states=[s];for(const x of steps)states.push(s={...s,...x[2]});
+ $('steps').innerHTML=steps.map((x,n)=>`<li><button data-i="${n}" class="${x[3]?'x':''}">${n+1}. ${x[1]}</button></li>`).join('');$('bad').setAttribute('aria-pressed',!cur.good);$('ok').setAttribute('aria-pressed',cur.good);$('play').textContent=run?'暫停':'播放';snap=true;
+ go(run?0:Math.max(0,cur.good?steps.length-1:steps.findIndex(x=>x[3])))}
+function go(n){i=n;t0=0;[...$('steps').querySelectorAll('button')].forEach((b,k)=>k===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('cn').textContent=`${n+1} / ${steps.length}`;$('ct').textContent=steps[n][1];$('cd').textContent=steps[n][4]||'';$('cap').className=steps[n][3]?'x':'';frame(run?0:1)}
+function frame(k){const a=states[i],b=states[i+1],e=ease(k),s={};for(const x in a)s[x]=DISC.includes(x)?b[x]:a[x]+(b[x]-a[x])*e;F=s;const v=NEAR[s.w];$('nt').textContent='近看：'+v[0];$('ng').innerHTML=v[1](s,cur.why,cur.t)}
+function tick(n){const dt=Math.min(60,n-last);last=n;if(cur.t){if(run){T+=dt;t0+=slow?dt/2:dt;const d=steps[i][0],h=i===steps.length-1?2800:1400;if(t0>d+h)go((i+1)%steps.length);else frame(Math.min(1,t0/d))}
+ if(M3&&F){E3.labels($('l3'),M3p,M3.draw(F,{T,why:cur.why,msg:cur.r?cur.r.k:cur.t.n,still,snap},dt));snap=false}}requestAnimationFrame(tick)}
+const M3p=M3&&{proj:M3.proj};
+const vmode=m=>{M3.mode(m);$('vk').hidden=m!=='all';$('vf').setAttribute('aria-pressed',m!=='all');$('va').setAttribute('aria-pressed',m==='all')};
+$('vf').onclick=()=>vmode('follow');$('va').onclick=()=>vmode('all');$('vk').onclick=()=>{$('vk').textContent=M3.look()?'看正面':'看後面'};$('zi').onclick=()=>M3.orb.zoom(.84);$('zo').onclick=()=>M3.orb.zoom(1.19);
+const halt=()=>{run=false;$('play').textContent='播放'};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){halt();go(+b.dataset.i)}};
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'暫停':'播放';if(run)go(i===steps.length-1?0:i)};
+const jump=d=>{halt();go((i+d+steps.length)%steps.length)};$('prev').onclick=()=>jump(-1);$('next').onclick=()=>jump(1);$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+$('why').onclick=e=>{const b=e.target.closest('button');if(b){cur.ci=+b.dataset.c;load();$('why').querySelector(`[data-c="${cur.ci}"]`).focus()}};
+$('bad').onclick=()=>{cur.good=false;load()};$('ok').onclick=()=>{cur.good=true;load()};
+/* ---------- 履歷 ---------- */
+const FIRST=['laser','off','pass','disk'],ORD=[...FIRST.map(id=>TP.find(t=>t.id===id)),...TP.filter(t=>!t.ng&&!FIRST.includes(t.id)),...TP.filter(t=>t.ng)];
+/* 有代碼的主題先比代碼＋原文；其餘只比文字 */
+const match=(k,m)=>TP.find(t=>t.code===+k&&t.rx.test(m))||ORD.find(t=>t.rx.test(m))||null;
+function csv(t){const R=[];let r=[],f='',q=false;for(let n=0;n<t.length;n++){const c=t[n];if(q){if(c==='"'){if(t[n+1]==='"'){f+='"';n++}else q=false}else f+=c}else if(c==='"'&&!f)q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[n+1]==='\n')n++;r.push(f);R.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
+function decode(b){const u=new Uint8Array(b);if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(b);for(const e of['utf-8','gb18030','shift_jis','big5'])try{return new TextDecoder(e,{fatal:true}).decode(b)}catch{}return new TextDecoder().decode(b)}
+/* YRi-V 履歷格式（V1.01）：時間、程式名、批次、代碼、訊息、詳細、操作員… */
+function parse(text){const m=new Map();let n=0,bad=0;for(const r of csv(text)){if(!/^\d{4}[\/-]\d/.test(r[0]||''))continue;const k=(r[3]||'').trim();if(!/^\d+$/.test(k)){bad++;continue}n++;const x=(r[4]||'').trim(),id=k+'|'+x,o=m.get(id)||{k,m:x,d:'',n:0,at:''};o.n++;if(r[0]>=o.at){o.at=r[0];o.d=(r[5]||'').trim()}m.set(id,o)}return{rows:[...m.values()].sort((a,b)=>b.n-a.n),n,bad}}
+let LOG=[];const KEY='yriv-errlog';try{LOG=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+const setLog=()=>{LOG.forEach(r=>r.t=match(r.k,r.m));$('clr').hidden=!LOG.length};setLog();
+async function take(f){if(!f)return;let p;try{p=parse(decode(await f.arrayBuffer()))}catch{$('ios').textContent='檔案讀不出來，請重新匯出。';return}
+ if(!p.rows.length){$('ios').textContent='找不到錯誤紀錄。請確認選的是 YRi-V 的 ErrLog.csv。';return}
+ LOG=p.rows;setLog();let kept=true;try{localStorage.setItem(KEY,JSON.stringify(LOG.map(({t,...r})=>r)))}catch{kept=false}
+ $('ios').textContent=`已讀取 ${p.n} 筆，共 ${LOG.length} 種訊息，其中 ${LOG.filter(r=>r.t).length} 種有動畫。`+(p.bad?`另有 ${p.bad} 筆沒有代碼，已略過。`:'')+(kept?'':'關閉頁面後需要重新載入。');cat=-1;$('q').value='';search()}
+$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+$('clr').onclick=()=>{LOG=[];try{localStorage.removeItem(KEY)}catch{}setLog();$('ios').textContent='已清除。';search()};
+const io=$('io');io.ondragover=e=>{e.preventDefault();io.classList.add('drag')};io.ondragleave=()=>io.classList.remove('drag');io.ondrop=e=>{e.preventDefault();io.classList.remove('drag');take(e.dataTransfer.files[0])};
+/* ---------- 查詢 ---------- */
+const nor=s=>s.toLowerCase().replace(/攝像機|攝影機|照相機/g,'相機').replace(/零件|部品/g,'元件').replace(/焊錫/g,'錫').replace(/雷射|激光/g,'雷射').replace(/硬碟/g,'磁碟').replace(/電路板|pcb/g,'基板').replace(/\s+/g,' ').trim();
+const IDX=TP.map(t=>nor([t.n,t.jp||'',t.cn||'',t.kw,t.code||''].join(' '))),BODY=TP.map(t=>nor([...t.s.map(x=>x[1]+x[4]),...(t.c||[]).map(c=>c[0]+c[2]),...t.chk].join(' ')));
+let cat=-1,shown=[];$('cats').innerHTML=CATS.map((c,n)=>`<button data-n="${n}" aria-pressed="false">${c}</button>`).join('');
+const tag=t=>t.code?String(t.code):t.ng?'NG':'機台';
+function show(t,r=null){cur.t=t;cur.r=r;cur.good=false;cur.ci=0;const c=r?r.k:t.code;$('code').textContent=c||(t.ng?'NG':'機台');$('code').className=c?'':'t';
+ $('zh').textContent=r?r.m||'（沒有訊息文字）':t.n;$('en').textContent=r?(t?'對應動畫：'+t.n:''):[t.cn,t.jp].filter(Boolean).join('　');
+ $('meta').textContent=r?`發生 ${r.n} 次，最近一次 ${r.at}`:t.ng?'檢查項目的不良判定，畫面上不一定有代碼':t.code?'機台訊息':'機台訊息。各軟體版本的代碼和用字可能不同';
+ document.body.classList.toggle('noani',!t);$('none').hidden=!!t;for(const b of $('list').children)b.setAttribute('aria-current',shown[+b.dataset.k]?.r===r&&shown[+b.dataset.k]?.t===t);
+ if(!t){$('off').innerHTML=r.d?`<h3>履歷的詳細內容</h3><p>${esc(r.d)}</p>`:'';$('chk').innerHTML='';return}
+ $('kind').textContent=(r?'依訊息文字比對，請再確認：':'')+t.n;
+ $('off').innerHTML=(r&&r.d?`<h3>履歷的詳細內容</h3><p>${esc(r.d)}</p>`:'')+(t.ng?`<h3>機台怎麼判斷</h3><p>${t.see}</p><p>${t.rule}</p><h3>真不良和${t.pass?'漏判':'誤判'}的差別</h3><p><b>真的不良：</b>${t.r}</p><p><b>${t.pass?'漏判':'誤判'}：</b>${t.f}</p>`:`<h3>發生什麼事</h3><p>${t.s.filter(x=>x[3]&&x[4]).map(x=>x[4]).join('')}</p>`+(t.c?`<h3>可能原因</h3>${t.c.map(x=>`<p><b>${x[0]}：</b>${x[2]}</p>`).join('')}`:''))+`<p class="src">依據：${t.src}</p>`;
+ $('chk').innerHTML=`<h3>現場檢查順序</h3>${t.chk.map((x,n)=>`<label class="ck"><input type="checkbox" id="c${n}"><span>${x}</span></label>`).join('')}<p class="src">一般經驗整理，不是原廠步驟。伸手進機內前，先按急停，確認軸已停止。</p>`;load()}
+function list(a){shown=a;$('list').innerHTML=a.map((x,n)=>`<button data-k="${n}" aria-current="${cur.t===x.t&&cur.r===x.r}"><b>${esc(x.r?x.r.k:tag(x.t))}</b><span>${esc(x.r?x.r.m||'（沒有訊息文字）':x.t.n)}${x.r?`<small>${x.r.n} 次${x.t?'':'，沒有對應動畫'}</small>`:''}</span></button>`).join('')}
+function find(q){const w=nor(q).split(' '),L=LOG.filter(r=>/^\d+$/.test(q.trim())?r.k.startsWith(q.trim()):w.every(x=>nor(r.m+' '+r.d+' '+r.k).includes(x))).map(r=>({t:r.t,r})),a=[],b=[];TP.forEach((t,k)=>{if(w.every(x=>IDX[k].includes(x)))a.push({t,r:null});else if(w.every(x=>IDX[k].includes(x)||BODY[k].includes(x)))b.push({t,r:null})});return[...L,...a,...b]}
+let deb;function search(){const q=$('q').value;document.body.classList.toggle('find',!!q.trim()||cat>=0);[...$('cats').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===cat));
+ if(q.trim()){const a=find(q);$('lt').textContent=a.length?`找到 ${a.length} 筆`:/^\s*\d+\s*$/.test(q)?'沒有這個代碼。請載入 ErrLog.csv，或改用畫面上的訊息文字查':'找不到。請改用較短的關鍵字';list(a);return}
+ if(cat>=0){const a=TP.filter(t=>t.cat===cat).map(t=>({t,r:null}));$('lt').textContent=`${CATS[cat]}：${a.length} 筆`;list(a);return}
+ if(LOG.length){$('lt').textContent=`機台履歷：${LOG.length} 種訊息，依次數排列`;list(LOG.map(r=>({t:r.t,r})));return}
+ $('lt').textContent=`全部：${TP.length} 筆`;list([...TP.filter(t=>!t.ng),...TP.filter(t=>t.ng)].map(t=>({t,r:null})))}
+$('q').oninput=()=>{cat=-1;clearTimeout(deb);deb=setTimeout(search,150)};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;cat=cat===n?-1:n;$('q').value='';search()};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();clearTimeout(deb);search();const b=$('list').firstElementChild;if(b)b.click()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=shown[+b.dataset.k];show(x.t,x.r);if(innerWidth<=820)$('art').scrollIntoView();else scrollTo(0,0)};
+search();show(TP.find(t=>t.id==='mark'));requestAnimationFrame(tick);
+}
+</script></body></html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YRi-V 錯誤訊息查詢</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--pan:light-dark(#fff,#22272b);--ink:light-dark(#101316,#f1f3f4);--mut:light-dark(#4a545c,#a9b3ba);--line:light-dark(#aab4bc,#3d454b);--red:light-dark(#d41f12,#ff5a4c);--m1:light-dark(#f4f6f7,#39424a);--m2:light-dark(#8d99a3,#6b7780);--m3:light-dark(#333c43,#c5ced4);--sky:light-dark(#c3ccd3,#1d2226)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+header{background:#101316;color:#fff;padding:14px max(16px,3vw);display:flex;gap:12px 28px;align-items:center;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}.by{margin:0;text-align:right;line-height:1.2;white-space:nowrap}.by b{display:block;font-size:24px}.by time{display:block;margin-top:3px;font-size:15px;color:#c5ced4}@media(max-width:820px){header h1{order:-2;flex:1}.by{order:-1}.by b{font-size:22px}header form{flex-basis:100%}}
+form{flex:1 1 320px;display:flex;margin:0}
+input[type=search]{flex:1;height:48px;border:0;border-radius:4px;padding:0 14px;font:inherit;font-size:18px;background:#fff;color:#101316}
+header a{color:#fff;min-height:44px;display:flex;align-items:center;text-underline-offset:4px}.more{margin-top:12px;font-weight:700}.more a{color:inherit;text-underline-offset:4px}#vd{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#101316}#vd[open]{display:flex;flex-direction:column}#vd button{min-height:48px;flex:none;align-self:flex-start;margin:6px 12px;padding:0 18px;border:1px solid #6b7780;border-radius:4px;background:none;color:#fff;font:inherit;cursor:pointer}#vd iframe{flex:1;border:0;width:100%}main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);max-width:1500px;margin:auto}
+aside{padding:18px 12px 30px max(12px,1vw)}
+aside h2{font-size:15px;margin:0 6px 8px;color:var(--mut);font-weight:600}
+#list button{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 10px;width:100%;min-height:48px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:7px 8px;border-top:1px solid var(--line);cursor:pointer;position:relative}
+#list button:hover{background:var(--pan)}#list button[aria-current=true]{background:#101316;color:#fff}
+#list b{font-size:16px;white-space:nowrap}#list span{font-size:15px;line-height:1.35}
+article{background:var(--pan);padding:22px clamp(16px,3vw,40px) 40px;min-height:calc(100vh - 76px)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 26px;align-items:center}
+#code{font-size:clamp(44px,8vw,92px);font-weight:800;line-height:1;color:var(--red);letter-spacing:-.02em}
+#code.k1,#code.k4{color:var(--ink)}
+#zh{font-size:clamp(21px,2.6vw,32px);line-height:1.2;margin:0}#en{color:var(--mut);font-size:15px}
+#meta{font-size:15px;margin:6px 0 0}
+.stage{margin:18px 0 0;background:light-dark(#aeb9c2,#0c0e10);border-radius:6px;overflow:hidden}
+svg{display:block;width:100%;height:auto}svg text{font:600 20px "Noto Sans TC","Microsoft JhengHei",sans-serif;fill:var(--ink)}
+.v3{position:relative;background:#1b2126;overflow:hidden}.v3[hidden]{display:none}.v3 canvas{display:block;width:100%;aspect-ratio:16/9;outline-offset:-3px}#n3 canvas{aspect-ratio:16/10}.off{display:none!important}
+.lb{position:absolute;inset:0;pointer-events:none;overflow:hidden}.lb span{position:absolute;left:0;top:0;white-space:nowrap;background:rgba(12,15,18,.78);color:#fff;font-size:14px;line-height:1.3;padding:3px 9px;border-radius:4px}.lb .r{background:#c9200f;font-weight:700}.lb .g{background:#14683c}.lb .y{background:#f2c230;color:#101316}
+.vc{position:absolute;right:10px;left:10px;top:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}.vc button{pointer-events:auto}@media(max-width:520px){.vc{gap:4px;left:6px;right:6px}.vc button{padding:0 9px!important;min-width:40px!important}}.vc button[hidden]{display:none}.vc button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #6b7780;border-radius:4px;background:rgba(16,19,22,.8);color:#fff;font:inherit;cursor:pointer}.vc button[aria-pressed=true]{background:#fff;color:#101316;font-weight:700}
+@media(max-width:600px){.v3 canvas{aspect-ratio:1/1}#n3 canvas{aspect-ratio:4/3}.lb span{font-size:13px;padding:2px 7px}}
+#near{background:#14181c;color:#fff;display:grid;grid-template-columns:minmax(0,1fr);border-top:2px solid #454d55}
+#near h3{margin:0;padding:10px 14px;font-size:17px}#why{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #454d55}#why[hidden]{display:none}#why span{font-size:15px;color:#c5ced4;margin-right:4px}
+#why button{min-height:44px;padding:0 14px;border:1px solid #6b7780;border-radius:4px;background:none;color:#fff;font:inherit;font-size:15px;cursor:pointer}#why button[aria-pressed=true]{background:#fff;color:#101316;font-weight:700}
+#cap small{display:block;margin-top:14px;font-size:14px;color:#a9b3ba}#cap{padding:14px 16px 16px;min-height:150px;border-top:1px solid #454d55}#cn{display:block;font-size:14px;font-weight:400;color:#c5ced4}#ct{display:block;font-size:22px;line-height:1.3;margin:2px 0 6px}#cap.x #ct{color:#ff7a6e}#cd{font-size:17px;margin:0}
+@media(min-width:1180px){#near{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#why{grid-column:1/3}#cap{border-top:0;border-left:1px solid #454d55;padding:22px 24px}#ct{font-size:26px}#cd{font-size:18px}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#101316;color:#fff;align-items:center}
+.bar button{min-height:44px;padding:0 16px;border:1px solid #6b7780;border-radius:4px;background:none;color:#fff;font:inherit;cursor:pointer}
+.bar button[aria-pressed=true]{background:#fff;color:#101316;font-weight:700}#bad[aria-pressed=true]{background:#e8251a;color:#fff;border-color:#e8251a}
+.bar small{font-size:14px;margin-left:auto;color:#c5ced4}
+#steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line)}
+#steps button{width:100%;height:100%;min-height:56px;text-align:left;border:0;background:var(--pan);color:inherit;font:inherit;font-size:15px;line-height:1.4;padding:8px 10px;cursor:pointer;border-top:4px solid transparent}
+#steps button[aria-current=step]{border-color:var(--ink);font-weight:700}#steps .x[aria-current=step]{border-color:var(--red);color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 44px;margin-top:22px}
+h3{font-size:19px;margin:16px 0 6px}p{margin:0 0 6px;max-width:68ch}.src{font-size:14px;color:var(--mut)}
+.fix{background:#101316;color:#fff;padding:12px 18px 14px;border-radius:4px;margin-top:14px}.fix h3{margin-top:2px}
+label.ck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+label.ck input{width:22px;height:22px;margin:2px 0;accent-color:#e8251a}label.ck:has(:checked){color:var(--mut);text-decoration:line-through}
+dl{display:flex;flex-wrap:wrap;gap:6px 26px;margin:14px 0 0;padding:10px 0;border-block:1px solid var(--line)}dl div{display:flex;gap:8px}dl[hidden]{display:none}dt{color:var(--mut)}dd{margin:0;font-weight:700}
+:focus-visible{outline:3px solid #3a8dff;outline-offset:2px}
+@media(max-width:820px){main{display:flex;flex-direction:column}article{min-height:0;order:1;padding-top:16px}aside{order:2;padding-inline:16px}body.find aside{order:0}.head{grid-template-columns:1fr}.bar small{margin-left:0;width:100%}body.find #list{max-height:330px;overflow:auto}}
+
+#cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 6px 14px}#cats button,#io button,#io label{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}#cats button[aria-pressed=true]{background:#101316;color:#fff;border-color:#101316}
+#ns text{font:600 19px "Noto Sans TC","Microsoft JhengHei",sans-serif;fill:revert-layer}
+#none{padding:16px 18px;background:var(--bg);border-radius:4px;margin:18px 0 0}.noani .stage{display:none}#none[hidden]{display:none}
+#io{margin:0 6px 18px;padding:14px;background:var(--pan);border-radius:4px}#io h2{margin:0 0 4px;color:var(--ink);font-size:17px}#io p{font-size:14px;line-height:1.5;color:var(--mut)}#io label{display:inline-flex;align-items:center;font-weight:700;border-color:var(--ink)}#io label:focus-within{outline:3px solid #3a8dff;outline-offset:2px}#io input{position:absolute;opacity:0;width:1px;height:1px}#io .row{display:flex;flex-wrap:wrap;gap:8px}#ios{margin:8px 0 0}#ios:empty{display:none}#io.drag{outline:3px dashed #3a8dff}
+#list small{display:block;font-size:14px;color:var(--mut)}#list [aria-current=true] small{color:#c5ced4}#code{white-space:nowrap}#code.t{font-size:clamp(34px,5vw,56px)}
+</style></head><body>
+<header><h1>YRi-V 錯誤訊息查詢</h1><form role="search"><input id="q" type="search" autocomplete="off" aria-label="輸入訊息文字或代碼" placeholder="輸入訊息文字，例：標記、橋接、相機、校正"></form><p class="by"><b><span style="color:#4da3ff">VIC</span> 製作</b><time datetime="2026-12-30">2026/12/30</time></p></header>
+<main><aside><section id="io"><h2>用機台履歷查代碼</h2><p>載入機台的 ErrLog.csv，就能用代碼查詢，也看得到發生次數。檔案只在這台電腦讀取，不會上傳。</p><div class="row"><label><input type="file" id="file" accept=".csv,.txt">載入 ErrLog.csv</label><button id="clr" hidden>清除履歷</button></div><p id="ios" role="status"></p></section>
+<h2>依類別找</h2><div id="cats"></div><h2 id="lt" aria-live="polite"></h2><div id="list"></div>
+</aside>
+<article id="art"><div class="head"><div id="code"></div><div><h2 id="zh"></h2><div id="en"></div><p id="meta"></p></div></div>
+<p id="none" hidden>這則訊息的文字對不到任何動畫。請把代碼、原文和發生時間記下來，查機台操作手冊或聯絡原廠。</p>
+<div class="stage"><div class="v3" id="v3"><canvas id="c3" aria-label="YRi-V 立體動畫，可拖曳轉動視角" role="img"></canvas><div class="lb" id="l3"></div><div class="vc"><button id="vf" aria-pressed="true">看內部</button><button id="va" aria-pressed="false">看全機</button><button id="vk" hidden>看後面</button><button id="zi" aria-label="放大">＋</button><button id="zo" aria-label="縮小">－</button></div></div>
+<div class="bar"><button id="bad" aria-pressed="true">異常狀況</button><button id="ok" aria-pressed="false">正常動作</button><button id="prev">上一步</button><button id="play">暫停</button><button id="next">下一步</button><button id="slow" aria-pressed="false">慢速</button><small id="kind"></small></div>
+<div id="near"><div id="why" role="group" aria-label="可能原因" hidden></div><div class="nv"><h3 id="nt"></h3><svg id="ns" viewBox="0 40 480 260" role="img" aria-labelledby="nt cd"><g id="ng"></g></svg></div>
+<div id="cap"><b id="cn"></b><strong id="ct"></strong><p id="cd"></p><small>動畫和數值都是示意，不是你機台的設定值。</small></div></div>
+<ol id="steps"></ol></div>
+<div class="cols"><section id="off"></section><section id="chk"></section></div></article></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let T=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ===== 小型 WebGL2 3D 引擎（自寫，離線可用）===== */
+const E3=(()=>{
+const PI=Math.PI,hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255].map(x=>(x/255)**2.2)};
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
+const ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nm=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)};
+const look=(e,t,u=[0,1,0])=>{const z=nm(sub(e,t)),x=nm(cr(u,z)),y=cr(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])};
+const ortho=(s,n,f)=>new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1]);
+const tm=(p,r,s)=>{const[cx,sx,cy,sy,cz,sz]=[Math.cos(r[0]),Math.sin(r[0]),Math.cos(r[1]),Math.sin(r[1]),Math.cos(r[2]),Math.sin(r[2])];
+ return new Float32Array([(cy*cz+sy*sx*sz)*s[0],cx*sz*s[0],(cy*sx*sz-sy*cz)*s[0],0,(sy*sx*cz-cy*sz)*s[1],cx*cz*s[1],(sy*sz+cy*sx*cz)*s[1],0,sy*cx*s[2],-sx*s[2],cy*cx*s[2],0,p[0],p[1],p[2],1])};
+/* ---- 幾何：每頂點 x y z nx ny nz u v ---- */
+const quad=(o,a,b,c,d,na,nb,nc,nd)=>{for(const[p,n]of[[a,na],[b,nb||na],[c,nc||na],[a,na],[c,nc||na],[d,nd||na]])o.push(...p,...n,0,0)};
+function box(w,h,d,b){const H=[w/2,h/2,d/2],o=[];b=Math.min(b??Math.min(w,h,d)*.12,Math.min(...H)*.9);
+ const V=(a,S)=>S.map((q,i)=>q*(i===a?H[i]:H[i]-b)),E=(a,S)=>[0,1,2].map(i=>i===a?S[i]:0);
+ for(let a=0;a<3;a++){const j=(a+1)%3,k=(a+2)%3;for(const s of[-1,1]){const S=(x,y)=>{const q=[0,0,0];q[a]=s;q[j]=x;q[k]=y;return q};quad(o,V(a,S(-1,-1)),V(a,S(1,-1)),V(a,S(1,1)),V(a,S(-1,1)),E(a,S(1,1)));
+  for(const t of[-1,1]){const A=S(t,-1),B=S(t,1);quad(o,V(a,A),V(a,B),V(j,B),V(j,A),E(a,A),E(a,A),E(j,A),E(j,A))}}}
+ for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1]){const S=[x,y,z];for(let a=0;a<3;a++)o.push(...V(a,S),...E(a,S),0,0)}return o}
+function lathe(P,{seg=24,a0=0,a1=PI*2,smooth=0}={}){const o=[],sn=P.slice(1).map((q,i)=>{const d=[q[1]-P[i][1],P[i][0]-q[0]],l=Math.hypot(...d)||1;return[d[0]/l,d[1]/l]});
+ const pn=P.map((_,i)=>{const a=sn[Math.max(0,i-1)],b=sn[Math.min(sn.length-1,i)],d=[a[0]+b[0],a[1]+b[1]],l=Math.hypot(...d)||1;return[d[0]/l,d[1]/l]});
+ for(let k=0;k<seg;k++){const A=a0+(a1-a0)*k/seg,B=a0+(a1-a0)*(k+1)/seg,f=(q,t)=>[q[0]*Math.sin(t),q[1],q[0]*Math.cos(t)];
+  for(let i=0;i<sn.length;i++){const n1=smooth?pn[i]:sn[i],n2=smooth?pn[i+1]:sn[i];quad(o,f(P[i],A),f(P[i],B),f(P[i+1],B),f(P[i+1],A),f(n1,A),f(n1,B),f(n2,B),f(n2,A))}}return o}
+const cyl=(r1,r2,h,seg=24)=>lathe([[0,0],[r1,0],[r2,h],[0,h]],{seg});
+const sph=(seg=16,n=8)=>lathe(Array.from({length:n+1},(_,i)=>[Math.sin(PI*i/n),-Math.cos(PI*i/n)]),{seg,smooth:1});
+function shell(O,I,a0,a1,seg=30){const L=O.length-1,o=[...lathe(O,{seg,a0,a1}),...lathe(I,{seg,a0,a1}),...lathe([O[0],I[0]],{seg,a0,a1}),...lathe([O[L],I[L]],{seg,a0,a1})];
+ for(const t of[a0,a1]){const f=q=>[q[0]*Math.sin(t),q[1],q[0]*Math.cos(t)],n=[Math.cos(t),0,-Math.sin(t)];for(let i=0;i<L;i++)quad(o,f(O[i]),f(O[i+1]),f(I[i+1]),f(I[i]),n)}return o}
+const torus=(R,r,seg=40)=>lathe(Array.from({length:13},(_,i)=>[R+r*Math.cos(i*PI/6),r*Math.sin(i*PI/6)]),{seg,smooth:1});
+const plane=(w,h)=>{const o=[];for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])o.push(x*w/2,y*h/2,0,0,0,1,(x+1)/2,(1-y)/2);return o};
+/* 凸多邊形擠出（xy 平面，厚度 d 沿 z）*/
+function ext(P,d){const o=[],c=P.reduce((a,q)=>[a[0]+q[0]/P.length,a[1]+q[1]/P.length],[0,0]);P.forEach((q,i)=>{const r=P[(i+1)%P.length],n=nm([r[1]-q[1],q[0]-r[0],0]);quad(o,[...q,-d/2],[...r,-d/2],[...r,d/2],[...q,d/2],n);for(const s of[-1,1])for(const v of[c,q,r])o.push(...v,s*d/2,0,0,s,0,0)});return o}
+/* ---- 網格與節點 ---- */
+function mesh(g,c='#ffffff',r=.5,m=0){const n=g.length/8,d=new Float32Array(n*13),k=hex(c);for(let i=0;i<n;i++){for(let j=0;j<8;j++)d[i*13+j]=g[i*8+j];d.set([...k,r,m],i*13+8)}return{d,n}}
+const node=(g,o={})=>({g,p:[0,0,0],r:[0,0,0],s:1,v:true,a:1,e:null,t:null,k:[],...o});
+const grp=(k,o={})=>node(null,{...o,k});
+const S3=s=>typeof s==='number'?[s,s,s]:s;
+function bake(root,o={}){const L=[];let tot=0;(function f(q,M){const W=mul(M,tm(q.p,q.r,S3(q.s)));if(q.g){L.push([q.g,W]);tot+=q.g.n}q.k.forEach(c=>f(c,W))})(root,ID);const d=new Float32Array(tot*13);let at=0;
+ for(const[g,W]of L){const a=[W[0],W[1],W[2]],b=[W[4],W[5],W[6]],c=[W[8],W[9],W[10]],x=cr(b,c),y=cr(c,a),z=cr(a,b);d.set(g.d,at*13);
+  for(let i=0;i<g.n;i++){const j=(at+i)*13,[px,py,pz,nx,ny,nz]=d.subarray(j,j+6);const n=nm([0,1,2].map(q=>x[q]*nx+y[q]*ny+z[q]*nz));for(let q=0;q<3;q++){d[j+q]=W[q]*px+W[4+q]*py+W[8+q]*pz+W[12+q];d[j+3+q]=n[q]}}at+=g.n}return node({d,n:tot},o)}
+/* ---- 著色 ---- */
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 u;layout(location=3)in vec3 c;layout(location=4)in vec2 q;
+uniform mat4 M,VP,LM;out vec3 P,N,C;out vec2 U,Q;out vec4 S;void main(){vec4 w=M*vec4(p,1.);P=w.xyz;N=transpose(inverse(mat3(M)))*n;U=u;C=c;Q=q;S=LM*w;gl_Position=VP*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 P,N,C;in vec2 U,Q;in vec4 S;out vec4 o;
+uniform vec3 eye,L,tint,emi,bg;uniform float al,ut,fog;uniform sampler2D tex;uniform sampler2DShadow sm;
+vec3 env(vec3 d,float r){vec3 c=mix(vec3(.13,.14,.155),vec3(.62,.67,.72),smoothstep(-.35-r*.5,.7+r*.3,d.y));
+ float k=mix(70.,3.5,sqrt(r)),g=mix(3.2,.55,r);c+=vec3(1.,.98,.94)*g*pow(max(dot(d,normalize(vec3(-.55,.65,.55))),0.),k);c+=vec3(.75,.86,1.)*g*.7*pow(max(dot(d,normalize(vec3(.85,.35,.35))),0.),k);
+ c+=vec3(.9,.95,1.)*g*.5*pow(max(dot(d,normalize(vec3(.1,.5,-.9))),0.),k);return c;}
+void main(){vec3 V=normalize(eye-P),n=normalize(N);if(dot(n,V)<0.)n=-n;
+ vec3 b=C*tint;if(ut>.5){vec3 t=pow(texture(tex,U).rgb,vec3(2.2));o=vec4(pow(t*1.05,vec3(1./2.2)),al);return;}
+ float r=Q.x,m=Q.y,sh=0.;vec3 s=S.xyz/S.w*.5+.5;float bias=.0012+.003*(1.-max(dot(n,L),0.));
+ if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){vec2 px=1./vec2(textureSize(sm,0));for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)sh+=texture(sm,vec3(s.xy+vec2(i,j)*px*1.4,s.z-bias));sh/=9.;}else sh=1.;
+ float d=max(dot(n,L),0.)*sh,nv=max(dot(n,V),.02);vec3 f0=mix(vec3(.04),b,m),F=f0+(max(vec3(1.-r),f0)-f0)*pow(1.-nv,5.);
+ vec3 h=normalize(L+V);float a=max(r*r,.02),nh=max(dot(n,h),0.),D=a*a/(3.1416*pow(nh*nh*(a*a-1.)+1.,2.));
+ vec3 c=b*(1.-m)*(vec3(1.,.97,.92)*d*1.6+mix(vec3(.17,.18,.2),vec3(.42,.46,.5),n.y*.5+.5)*(.75+.25*sh));
+ c+=env(reflect(-V,n),r)*F*(.55+.45*sh)+F*min(D,12.)*d*.5+emi;
+ c=mix(c,bg,1.-exp(-pow(length(eye-P)*fog,3.)));
+ c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),al);}`;
+function make(cv,{bg='#20272d',light=[-.45,1,.55],center=[0,0,0],radius=8,fog=0,sms=2048}={}){
+ const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+ const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
+ const A=prog(VS,FS),B=prog(`#version 300 es
+layout(location=0)in vec3 p;uniform mat4 M,VP;void main(){gl_Position=VP*M*vec4(p,1.);}`,`#version 300 es
+precision mediump float;void main(){}`);
+ const st=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,st);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,sms,sms);for(const[k,v]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,st,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const vao=new Map(),tx=new Map(),L=nm(light),bgl=hex(bg);let PV=ID,W=1,H=1,ql=1,lt=0,av=16,nf=0;
+ const up=g=>{let v=vao.get(g);if(!v){v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,g.d,gl.STATIC_DRAW);[[3,0],[3,3],[2,6],[3,8],[2,11]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,52,o*4)});vao.set(g,v)}return v};
+ const tex=t=>{let q=tx.get(t);if(!q){q={h:gl.createTexture(),n:-1};tx.set(t,q)}gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,q.h);if(q.n!==t.n){q.n=t.n;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t.cv);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}};
+ function render(root,{eye,tgt,fov=.6}){if(!cv.clientWidth)return;const rc=cv.getBoundingClientRect();if(rc.bottom<0||rc.top>innerHeight)return;const nw=performance.now(),gp=nw-lt;lt=nw;if(gp<250){av+=(gp-av)*.05;if(++nf>60&&av>45&&ql>.5){ql-=.2;nf=0;av=30}}const dpr=Math.min(devicePixelRatio||1,2)*ql,w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}W=cv.clientWidth;H=cv.clientHeight;
+  const op=[],tr=[];(function f(q,M,s){if(!q.v||q.a<=.003)return;const m=mul(M,tm(q.p,q.r,S3(q.s)));if(q.g){const z=m[12]-eye[0],y=m[13]-eye[1],x=m[14]-eye[2];(q.a<1||q.add?tr:op).push([q,m,x*x+y*y+z*z])}for(const c of q.k)f(c,m)})(root,ID);tr.sort((a,b)=>b[2]-a[2]);
+  const LV=mul(ortho(radius,.1,radius*4),look(center.map((c,i)=>c+L[i]*radius*2),center));
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.useProgram(B.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,sms,sms);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(B.u.VP,false,LV);
+  for(const[q,m]of op)if(!q.ns&&!q.tex){gl.uniformMatrix4fv(B.u.M,false,m);gl.bindVertexArray(up(q.g));gl.drawArrays(gl.TRIANGLES,0,q.g.n)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);const c=parseInt(bg.slice(1),16);gl.clearColor((c>>16)/255,(c>>8&255)/255,(c&255)/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  PV=mul(persp(fov,w/h,.1,120),look(eye,tgt));gl.useProgram(A.p);const u=A.u;gl.uniformMatrix4fv(u.VP,false,PV);gl.uniformMatrix4fv(u.LM,false,LV);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.L,L);gl.uniform3fv(u.bg,bgl);gl.uniform1f(u.fog,fog);gl.uniform1i(u.sm,0);gl.uniform1i(u.tex,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st);
+  const go=([q,m])=>{gl.uniformMatrix4fv(u.M,false,m);gl.uniform3fv(u.tint,q.t||[1,1,1]);gl.uniform3fv(u.emi,q.e||[0,0,0]);gl.uniform1f(u.al,q.a);gl.uniform1f(u.ut,q.tex?1:0);const v=up(q.g);if(q.tex)tex(q.tex);gl.bindVertexArray(v);gl.drawArrays(gl.TRIANGLES,0,q.g.n)};
+  if(!tex.d){tex.d={cv:Object.assign(document.createElement('canvas'),{width:2,height:2}),n:0}}tex(tex.d);
+  op.forEach(go);gl.enable(gl.BLEND);gl.depthMask(false);for(const q of tr){gl.blendFunc(gl.SRC_ALPHA,q[0].add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);go(q)}gl.depthMask(true)}
+ const proj=v=>{const o=[0,1,2,3].map(r=>PV[r]*v[0]+PV[4+r]*v[1]+PV[8+r]*v[2]+PV[12+r]);return o[3]>0?[(o[0]/o[3]*.5+.5)*W,(.5-o[1]/o[3]*.5)*H]:null};
+ return{gl,render,proj,radius(v){radius=v},light(v){nm(v).forEach((x,i)=>L[i]=x)}}}
+/* ---- 轉動視角與文字標籤 ---- */
+function orbit(cv){const o={az:0,el:0,z:1,reset(){o.az=o.el=0;o.z=1},zoom(f){o.z=Math.min(1.9,Math.max(.45,o.z*f))}},P=new Map();let pd=0;cv.tabIndex=0;cv.style.touchAction='pan-y';cv.style.cursor='grab';
+ cv.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+ cv.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;if(P.size===2){P.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)o.zoom(pd/d);pd=d;return}o.az-=(e.clientX-q[0])*.008;o.el=Math.max(-.9,Math.min(1,o.el+(e.clientY-q[1])*.006));P.set(e.pointerId,[e.clientX,e.clientY])};
+ cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);pd=0;cv.style.cursor='grab'};cv.ondblclick=o.reset;
+ cv.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){e.preventDefault();o.az+=k[0];o.el=Math.max(-.9,Math.min(1,o.el+k[1]))}else if(e.key==='+'||e.key==='=')o.zoom(.88);else if(e.key==='-')o.zoom(1.14)};return o}
+const eyeAt=(t,az,el,d)=>{el=Math.max(.04,Math.min(1.5,el));return[t[0]+d*Math.sin(az)*Math.cos(el),t[1]+d*Math.sin(el),t[2]+d*Math.cos(az)*Math.cos(el)]};
+function labels(box,g,L){while(box.children.length<L.length)box.append(document.createElement('span'));[...box.children].forEach((e,i)=>{const l=L[i],p=l&&g.proj(l[1]);if(!p||p[0]<0||p[1]<0||p[0]>box.clientWidth||p[1]>box.clientHeight){e.style.display='none';return}e.style.display='';if(e.textContent!==l[0])e.textContent=l[0];const w=(e.offsetWidth||60)/2+4;e.style.transform=`translate(${Math.min(box.clientWidth-w,Math.max(w,p[0]))}px,${Math.max(16,p[1])}px) translate(-50%,-50%)`;e.className=l[2]||''})}
+return{PI,hex,box,lathe,cyl,sph,shell,torus,plane,ext,mesh,node,grp,bake,make,orbit,eyeAt,labels}})();
+/* ===== 共用零件：剖面吸嘴、元件、料帶、基板 ===== */
+const K3=(()=>{const{PI,hex,box,lathe,cyl,sph,shell,torus,ext,mesh,node,grp,bake}=E3;
+const B=(w,h,d,c,p=[0,0,0],r=.5,m=0,o={})=>node(mesh(box(w,h,d,o.b),c,r,m),{p,...o}),C=(r1,r2,h,c,p=[0,0,0],r=.35,m=0,o={})=>node(mesh(cyl(r1,r2,h,o.seg),c,r,m),{p,...o});
+const cv=(w,h)=>({cv:Object.assign(document.createElement('canvas'),{width:w,height:h}),n:0});
+const chip=(w=1.28,h=.52,d=.72)=>bake(grp([B(w*.98,h*.94,d*.96,'#30363c',[0,0,0],.45),B(w*.21,h,d,'#e4e8ea',[-w*.4,0,0],.25,.9),B(w*.21,h,d,'#e4e8ea',[w*.4,0,0],.25,.9),B(w*.5,.01,d*.6,'#454c53',[0,h*.475,0],.6)]));
+const ST='#c9d0d6',A0=.3+.95,A1=.3-.95+2*PI,dot=mesh(sph(8,6),'#000000',.9);
+const BLUE=[.12,.75,1.7],RED=[1.9,.07,.03],WHITE=[1,1.1,1.2];
+/* 吸嘴外形（一體，不剖開）：陶瓷細嘴、深色圓盤、金屬座 */
+const TIP='#ece5d6',DSK='#2a3036',nozSolid=(k=1,ky=k)=>bake(grp([node(mesh(lathe([[0,0],[.32,0],[.33,.5],[.52,1.9]],{seg:28}),TIP,.45)),node(mesh(lathe([[.5,1.9],[1.2,1.9],[1.25,1.95],[1.25,2.1],[1.2,2.15],[.6,2.15]],{seg:36}),DSK,.55)),node(mesh(lathe([[.62,2.15],[.62,2.7],[.78,2.8],[.78,3.1],[.5,3.15],[.5,3.6],[0,3.6]],{seg:28}),ST,.28,.95))],{s:[k,ky,k]}));
+/* 剖面吸嘴，原點在吸嘴口；細嘴外徑小於元件寬度 */
+function nozzle(){const top=6,o={};const body=bake(grp([node(mesh(shell([[.33,.34],[.52,1.9]],[[.16,.34],[.16,1.9]],A0,A1),TIP,.45)),node(mesh(shell([[1.2,1.9],[1.25,1.95],[1.25,2.1],[1.2,2.15]],[[.16,1.9],[.16,1.95],[.16,2.1],[.16,2.15]],A0,A1),DSK,.55)),
+ node(mesh(shell([[.62,2.15],[.62,2.7],[.8,2.85]],[[.16,2.15],[.16,2.7],[.16,2.85]],A0,A1),ST,.28,.95)),node(mesh(shell([[.8,2.85],[.8,top]],[[.16,2.85],[.16,top]],A0,A1),'#9aa5ad',.3,.95)),node(mesh(shell([[.86,3.5],[.86,3.75]],[[.78,3.5],[.78,3.75]],A0,A1),DSK,.7))]));
+ const tipO=node(mesh(shell([[.32,0],[.33,.34]],[[.16,0],[.16,.34]],A0,A1),TIP,.45)),tipX=grp([node(mesh(shell([[.32,0],[.33,.34]],[[.16,0],[.16,.34]],A0+1.15,A1),TIP,.45)),node(mesh(shell([[.33,.2],[.33,.34]],[[.16,.26],[.16,.34]],A0,A0+1.15),'#8f2f22',.7))]);
+ const air=node(mesh(cyl(.15,.15,top-.05,16),'#4fc3f7',.4),{a:.3,p:[0,.02,0],ns:1});
+ const clog=grp([node(mesh(sph(),'#7a4c28',.9),{s:[.17,.26,.17]}),node(mesh(sph(),'#8d5c33',.9),{p:[.03,.2,.03],s:[.14,.13,.14]})],{p:[0,1.05,0]});
+ const dirt=grp([0,1,2,3,4,5].map(k=>node(mesh(sph(10,6),'#7a4c28',.35),{p:[Math.sin(k*1.05)*.22,-.01,Math.cos(k*1.05)*.22],s:[.16,.08,.15]})));
+ const fl=Array.from({length:16},()=>node(dot,{s:.055,ns:1})),lk=Array.from({length:18},()=>node(dot,{s:.06,ns:1}));
+ o.n=grp([body,tipO,tipX,air,clog,dirt,...fl,...lk]);
+ /* v 負壓 0~1；why 原因代號；leak 0/1/-1/2；blow 吹氣 */
+ o.set=(v,why,T,leak=0,blow=0,calm=0)=>{tipO.v=why!=='crack';tipX.v=why==='crack';clog.v=why==='clog';dirt.v=why==='stick';air.a=blow?.2:v*.42+.01;
+  const c=blow||calm?WHITE:v>.5?BLUE:RED;fl.forEach((q,k)=>{q.v=v>.04||!!blow;let u=(k/16+T*(blow?-.0009:v>.5?.00022:.0006))%1;if(u<0)u+=1;const y=why==='clog'?1.4+u*4.4:u*5.8;q.p=[Math.sin(k*2.4)*.07,y,Math.cos(k*2.4)*.07];q.e=c});
+  lk.forEach((q,k)=>{const f=leak===2?(k%2?1:-1):leak;q.v=!!leak&&(leak===2||k<11);const u=(k*.137+T*.0009)%1,z=Math.sin(k*2.1)*.55*(1-u),R=1.5*(1-u)+.24;q.p=[f*R,-.0+.32*(1-u)*Math.abs(Math.sin(k*1.7)),z+.1];q.s=.045+.045*Math.sin(u*PI);q.e=calm?WHITE:RED})};
+ return o}
+/* 料帶：8 mm 紙帶，1 mm = 0.75。送料方向 -x；定位孔在後緣，位於兩個料袋中間；元件長邊橫跨料帶（z）*/
+const TT=.87,REST=.61;
+function tape(){const P=3,paper='#cdbd96',HZ=-2.62,mod=()=>bake(grp([B(P,.57,3.16,paper,[0,.585,-2.32],.9,0,{b:0}),B(P,.57,1.36,paper,[0,.585,1.42],.9,0,{b:0}),B(P-.94,.57,1.48,paper,[1.5,.585,0],.9,0,{b:0}),B(P,.03,6,'#b9a77c',[0,.325,-.9],.95,0,{b:0}),C(.56,.56,.012,'#14181c',[1.5,TT-.004,HZ],.95,0,{seg:32})]));
+ const m0=mod(),mods=[-3,-2,-1,0,1,2,3].map(()=>node(m0.g)),chips=mods.map(()=>chip()),pin=bake(grp([C(.4,.34,.2,'#c3cbd1',[0,0,HZ],.3,.9),C(.34,.12,.24,'#c3cbd1',[0,.2,HZ],.3,.9)])).g,pins=mods.map(()=>node(pin));
+ const film=L=>grp(L.map(([x0,y0,x1,y1])=>node(mesh(box(Math.hypot(x1-x0,y1-y0)+.01,.02,4,.002),'#9ad4ff',.12),{p:[(x0+x1)/2,(y0+y1)/2,0],r:[0,0,Math.atan2(y1-y0,x1-x0)],a:.34,ns:1})));
+ /* 蓋帶在剝離片邊緣折返，往送料器後方拉 */
+ const cx=2.02,cy=1.06,R=.16,A=k=>-PI/2-k*(PI-.5)/8,q=k=>[cx+Math.cos(A(k))*R,cy+Math.sin(A(k))*R],arc=Array.from({length:8},(_,k)=>[...q(k),...q(k+1)]),e=q(8);
+ const fO=grp([...film([[cx,cy-R,11,cy-R],...arc,[...e,e[0]+7,e[1]+3.82]]).k,B(.5,.06,4.6,'#c3cbd1',[2.3,1.08,0],.25,.95,{b:.02}),...[-2.42,2.42].map(z=>B(.5,.75,.2,'#c3cbd1',[2.3,.76,z],.3,.9))]),fX=film([[-9,cy-R,11,cy-R]]);
+ const bed=bake(grp([B(21,1.5,6.5,'#a9b2b9',[-.5,-.45,-.9],.4,.6,{b:.04}),B(21,.5,.16,'#8b959d',[-.5,.5,2.24],.35,.8),B(21,.7,.16,'#8b959d',[-.5,.6,-4.04],.35,.8),B(21,.05,.5,'#c3cbd1',[-.5,.96,-3.86],.25,.9)]));
+ const o={n:grp([bed,...mods,...pins,...chips,fO,fX])};
+ /* tp 進給格數；has(n,n0) 是否有料 */
+ o.set=(tp,off,has,cover,tilt)=>{const n0=Math.ceil(tp-.001);mods.forEach((m,k)=>{const n=n0-3+k,x=off+P*(n-tp);m.p=[x,0,0];const h=x+1.5,u=(h+1.5)/2.4;pins[k].v=Math.abs(u)<1;pins[k].p=[h,.62-.3*u*u,0];const c=chips[k];c.v=!!has(n,n0);const up=tilt&&n===n0;c.p=[x,up?.99:REST,0];c.r=[0,PI/2,up?PI/2:0]});fO.v=!cover;fX.v=!!cover};return o}
+/* 基板：上表面 y=.28 */
+function pcb(len=14){const past=[-.56,.56].map(()=>node(mesh(sph(20,10),'#aeb7be',.55,.35))),dry=[-.56,.56].map(x=>grp(Array.from({length:9},(_,k)=>node(mesh(sph(8,5),'#6f777d',.95),{p:[x+Math.sin(k*2.3)*.24,.4,Math.cos(k*3.1)*.24],s:[.1,.05,.09]}))));
+ const base=bake(grp([B(len,.9,4.4,'#0f4f2e',[0,-.17,0],.45,0,{b:.02}),B(len,.05,4.42,'#c98a2b',[0,-.02,0],.4,.8,{b:.004}),B(len,.05,4.42,'#c98a2b',[0,-.34,0],.4,.8,{b:.004}),...[-.56,.56].map(x=>B(.8,.08,.9,'#d99a3a',[x,.32,0],.3,.9,{b:.02})),...[-4.2,-3,3,4.2].map(x=>B(.7,.06,.7,'#d99a3a',[x,.31,-1.1],.3,.9,{b:.02})),...[-1.6,1.6].map(z=>B(len,.02,.08,'#2d8a56',[0,.285,z],.4)),B(1.1,.5,1.1,'#1b1f23',[-3.6,.55,-1.1],.5),B(1.1,.5,1.1,'#1b1f23',[3.6,.55,-1.1],.5)]));
+ return{n:grp([base,...past,...dry]),set(press,isDry){past.forEach((q,k)=>{q.v=!isDry;q.p=[k?.56:-.56,.36,0];q.s=press?[.42,.13,.46]:[.36,.27,.38]});dry.forEach(q=>q.v=!!isDry)}}}
+return{B,C,cv,chip,nozSolid,nozzle,tape,pcb,dot,BLUE,RED,WHITE}})();
+/* ===== YRi-V 檢查機 3D：1 單位約 113 mm，板子往 +x 走，正面朝 +z。外殼依型錄外形尺寸，內部機構為示意 ===== */
+function Yri3(cv){const{PI,box,cyl,sph,plane,mesh,node,grp,bake,make,orbit,eyeAt,lathe}=E3,{B,C,cv:canvas}=K3;
+const g=make(cv,{bg:'#1b2126',center:[0,0,-.5],radius:13,fog:.008,light:[-.4,1,.55]});if(!g)return null;
+const WH='#e4e6e8',DG='#43454a',CK='#1d1e22',MT='#aeb7be',DK='#23292e',BL='#1f46b4',GD=-7,TOP=7.28,BY=1,FT='"Microsoft JhengHei","Noto Sans TC",sans-serif';
+const root=grp([]),add=(q,p=root)=>(p.k.push(q),q),rep=(n,f)=>Array.from({length:n},(_,k)=>f(k));
+add(B(110,.1,110,'#2b3238',[0,GD-.05,0],.8));
+/* ---- 機台內部底座、輸送 ---- */
+const st=[B(10.4,5.2,11.8,WH,[0,-3.9,-.3],.4,0,{b:.1}),B(10.4,.3,11.8,'#59646d',[0,-1.2,-.3],.55,.3)];
+for(const k of[-1,1])st.push(B(.7,4.6,11.4,'#4b565f',[k*4.75,1.1,-.4],.5,.3),B(.5,.3,11.2,MT,[k*4.75,3.55,-.4],.25,.9));
+for(const z of[-1.12,1.12]){st.push(B(11.4,.42,.18,'#b9c2c9',[0,.86,z*1.09],.3,.8),B(11.4,.06,.13,'#15181b',[0,.93,z*.97],.8));for(let x=-4.8;x<5;x+=2.4)st.push(B(.2,1.8,.2,'#6b757d',[x,-.2,z*1.09],.4,.6))}
+for(const k of[-1,1])for(const z of[4.6,-5.4])st.push(C(.6,.7,.2,'#15181b',[k*4.4,GD,z],.5),C(.28,.28,.6,'#23272b',[k*4.4,GD+.18,z],.5));
+add(bake(grp(st)));
+/* ---- 基板 ---- */
+const bd=[B(3.4,.06,2.1,'#12693c',[0,0,0],.4,0,{b:.008}),...[-.9,.9].map(z=>C(.055,.055,.004,'#ffd27a',[z*1.7,.03,z],.3,.9,{seg:14}))];
+for(const[x,z,w,d]of[[-.95,-.45,.55,.55],[.75,-.5,.7,.42],[1.2,.45,.36,.5]]){bd.push(B(w,.09,d,'#1b1f23',[x,.09,z],.5));for(let k=0,n=Math.round(w/.08);k<n;k++)for(const e of[-1,1])bd.push(B(.03,.03,.1,'#d5dadd',[x-w/2+(k+.5)*w/n,.05,z+e*(d/2+.04)],.25,.9,{b:.002}))}
+for(let k=0;k<14;k++){const x=-1.3+k%7*.26,z=.25+(k/7|0)*.3;bd.push(B(.13,.05,.07,'#30363c',[x,.06,z],.45),B(.03,.055,.072,'#e4e8ea',[x-.055,.06,z],.25,.9),B(.03,.055,.072,'#e4e8ea',[x+.055,.06,z],.25,.9))}
+bd.push(C(.15,.15,.26,'#c9d0d6',[.35,.05,.62],.25,.8),B(.34,.05,.34,'#22282d',[.35,.055,.62],.6));
+const board=add(bake(grp(bd))),clamp=[-1,1].map(k=>add(B(3.6,.1,.16,'#e0a03a',[0,1.08,k*1.07],.35,.6)));
+const stopper=add(B(.14,.5,.4,'#e0a03a',[1.85,.8,0],.35,.5));
+const gauge=add(bake(grp([B(1.5,.12,1.2,'#59646d',[1,.98,.4],.4,.5),B(.8,.06,.7,'#f1f3f4',[1,1.07,.4],.6),B(.3,.1,.3,'#c9d0d6',[1,1.12,.4],.25,.9)])));
+/* ---- 龍門與檢查頭 ---- */
+const beam=add(bake(grp([B(9.9,.9,.7,'#c9ced3',[0,4.15,0],.35,.4),B(9.6,.12,.08,MT,[0,4.42,.4],.2,.95),B(9.6,.12,.08,MT,[0,3.88,.4],.2,.95)])));
+const head=add(grp([bake(grp([B(1.5,1.5,.5,'#dfe3e6',[0,4.15,.68],.35,.3,{b:.06}),B(1,2.1,.8,'#2a3036',[0,3.75,1.15],.45,.3,{b:.06}),C(.34,.34,.7,'#15181b',[0,2.55,1.15],.4,.3),C(.26,.3,.35,MT,[0,2.35,1.15],.2,.95),
+ node(mesh(lathe([[.86,0],[.84,.22],[.68,.46],[.42,.62],[.3,.64]],{seg:36}),'#30383f',.55,.2),{p:[0,1.72,1.15]}),...rep(4,k=>{const a=PI/4+k*PI/2;return grp([B(.24,.5,.24,'#1f4aa0',[0,0,0],.4,.3)],{p:[Math.sin(a)*1.02,2.36,1.15+Math.cos(a)*1.02],r:[.75,a,0]})})]))]));
+/* 光環（依高度分層）與 8 個投影機 */
+const ring=rep(3,k=>add(node(mesh(E3.torus(.82-.17*k,.028,36),'#ffffff',.4),{p:[0,1.78+.17*k,1.15],ns:1}),head));
+const pj=rep(8,k=>{const a=k*PI/4;return add(grp([B(.28,.72,.28,'#59646d',[0,.2,0],.4,.4,{b:.03}),C(.1,.1,.08,'#8fd3ff',[0,-.24,0],.1,.3)],{p:[Math.sin(a)*1.2,2.7,1.15+Math.cos(a)*1.2],r:[.62,a,0]}),head)});
+const cone=add(node(mesh(cyl(.62,.3,.66,28),'#fff2c8',.5),{p:[0,1.06,1.15],a:.13,ns:1,add:1,e:[.5,.45,.3]}),head),fr=rep(9,k=>add(node(mesh(box(.07,.012,1,0),'#7cc4ff',.4),{ns:1,e:[.25,.9,1.9],a:.75,add:1}),head));
+const ray=add(node(mesh(cyl(.42,.05,1,18),'#7cc4ff',.4),{ns:1,a:.16,add:1,e:[.1,.4,1]}),head),las=add(node(mesh(box(.025,1.4,1,0),'#ff4a3c',.4),{ns:1,a:.35,add:1,e:[1.6,.1,.05],p:[0,1.75,1.15]}),head);
+/* ---- 外殼 ---- */
+const w=11.1,h=w/2,zf=6.1,zb=-6.7,cw=1.35,W=w-cw*2,zc=(zf+zb)/2,D=zf-zb,sh=[B(w,.3,D-2.6,WH,[0,TOP-.15,zc-1.3],.4,0,{b:.08}),B(w,TOP+6.2,.3,WH,[0,(TOP-6.2)/2,zb+.15],.4)];
+for(const k of[-1,1]){const x=k*(h-.13);sh.push(B(.26,6.4,D-.4,WH,[x,-3.1,zc],.4,0,{b:.02}),B(.26,TOP-2.7,D-.4,WH,[x,(TOP+2.7)/2,zc],.4,0,{b:.05}),B(.26,2.7,(D-4.4)/2,WH,[x,1.4,zf-(D-4.4)/4-.2],.4,0,{b:.01}),B(.26,2.7,(D-4.4)/2,WH,[x,1.4,zb+(D-4.4)/4+.2],.4,0,{b:.01}),B(cw,TOP+6.2,.7,WH,[k*(h-cw/2),(TOP-6.2)/2,zf-.35],.4,0,{b:.1}))}
+sh.push(B(W,3.55,.4,DG,[0,.02,zf-.3],.45,.15,{b:.04}),B(W,4.3,.4,DG,[0,-4,zf-.3],.45,.15,{b:.04}),B(2.6,.14,1.2,'#f1f2f3',[h-1.5,2.35,zf+.5],.35,0,{b:.05}),B(1.9,.07,.65,'#22262b',[h-1.55,2.46,zf+.55],.6),C(.24,.24,.16,'#111417',[h-.65,.5,zf],.4,0,{r:[PI/2,0,0]}));
+for(let r=0;r<5;r++)for(const k of[-1,1])sh.push(B(.62,.05,.03,'#6b757d',[k*(h-.68),4.4+r*.14,zf+.01],.6,0,{b:0}));
+const shell=add(grp([bake(grp(sh),{ns:1})])),hood=add(grp([bake(grp([B(W,.3,2.8,CK,[0,-.15,1.4],.35,.1,{b:.1}),B(W,3.9,.3,CK,[0,-2.2,2.72],.3,.1,{b:.1}),B(W,.72,.5,BL,[0,-4.35,2.74],.3,.2,{b:.14}),B(W-1,.2,.3,'#16307e',[0,-4.72,2.86],.35,.1,{b:.08})]),{ns:1}),node(mesh(box(W-1.1,2.9,.05,.01),'#050608',.05),{p:[0,-2.15,2.9],ns:1})],{p:[0,TOP,zf-2.9]}),shell);
+const nt=canvas(384,100);{const x=nt.cv.getContext('2d');x.fillStyle='#e0e2e4';x.fillRect(0,0,384,100);x.fillStyle='#5b5f66';x.font='italic 800 74px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('YRi-V',192,54)}add(node(mesh(plane(1.1,.29)),{p:[-h+.68,TOP-.6,zf+.012],tex:nt}),shell);
+const lamps=['#24b060','#e8872a','#d9281c'].map((c,k)=>add(node(mesh(cyl(.17,.17,.36),c,.3),{p:[-h+1.5,TOP+.75+k*.37,1.5]}),shell));add(C(.1,.1,.75,'#ecebe6',[-h+1.5,TOP,1.5],.4),shell);
+const S=canvas(480,290),pan=add(grp([B(4.1,2.55,.22,'#15171a',[0,0,0],.35,0,{b:.05}),node(mesh(plane(3.8,2.28)),{p:[0,0,.12],tex:S}),B(.4,.4,.8,'#30353a',[0,0,-.45],.5)],{p:[h-2.15,5.25,zf+1]}),shell),btn=add(grp([B(.5,.5,.06,'#f2c230',[0,0,0],.5),C(.17,.17,.2,'#e8251a',[0,0,.03],.3,0,{r:[PI/2,0,0]})],{p:[h-.65,3.3,zf+.02]}),shell);
+let key='';const scr=(t,sub,bad)=>{const k=t+sub+bad;if(k===key)return;key=k;const x=S.cv.getContext('2d');x.fillStyle=bad?'#7a1410':'#12324f';x.fillRect(0,0,480,290);x.fillStyle=bad?'#d9281c':'#1f4f9e';x.fillRect(0,0,480,56);x.fillStyle='#fff';x.textBaseline='middle';x.font=`700 30px ${FT}`;x.textAlign='left';x.fillText(sub,16,30);x.textAlign='center';let z=64;do{x.font=`800 ${z}px ${FT}`;z-=3}while(x.measureText(t).width>440&&z>12);x.fillText(t,240,172);S.n++};
+/* ---- 視角 [目標, 方位, 仰角, 距離] ---- */
+const V={def:[[.3,1.9,0],.5,.36,10.5],ng:[[.5,1.7,.1],.55,.36,8.6],line:[[0,1.2,0],.42,.5,14],width:[[0,1,0],.25,.85,9],clamp:[[.4,1.1,0],.6,.32,7.5],mark:[[.9,1.6,.3],.5,.4,8],code:[[-.4,1.6,.1],.5,.4,8],servo:[[0,2.8,-.3],.5,.35,14],proj:[[.5,2,.2],.6,.3,8],cal:[[.5,2,.2],.6,.3,8],light:[[.5,1.8,.2],.55,.16,7.5],link:[[.3,3,.2],.65,.28,10],laser:[[.5,1.8,.2],.6,.28,8]},OUT=new Set(['circ','air','scr','temp']);
+const orb=orbit(cv);let mode='follow',cur=null,hv=0,back=false,hd=[0,0];
+function draw(s,c,dt){const T=c.still?0:c.T,ex=mode==='all'||OUT.has(s.w);shell.v=ex;
+ board.p=[s.bx+(s.jam&&!c.still?Math.sin(T/40)*.03:0),BY+(1-s.cl)*-.0,0];board.r=[0,s.sk||0,0];board.v=Math.abs(s.bx)<6;gauge.v=s.w==='cal';clamp.forEach((q,k)=>{q.p=[0,1.09,(k?1:-1)*(1.07+(1-s.cl)*.2)]});stopper.p=[1.85,.8-(1-s.st)*.55,0];
+ const x=s.hx,z=s.hz-1.15;beam.p=[0,0,z];head.p=[x,0,z];
+ ring.forEach((q,k)=>{const on=s.lt&&!(c.why==='dim'&&k===1);q.e=on?[[1.5,1.4,1.3],[1.5,1.4,1.3],[1.5,1.4,1.3]][k]:[.02,.02,.02]});cone.v=!!s.lt;const a=(T/520|0)%8,dead=c.why==='dead'&&a===2;
+ pj.forEach((q,k)=>{const on=s.pj&&k===a&&!dead;q.k[1].e=on?[.4,1.6,3]:null;q.k[0].t=c.why==='dead'&&k===2?[2.2,.4,.3]:null});const an=a*PI/4,on=!!s.pj&&!dead;
+ fr.forEach((q,k)=>{q.v=on;const o=((k/9+T/2600)%1-.5)*1.1;q.p=[Math.cos(an)*o,1.13,1.15-Math.sin(an)*o];q.r=[0,an,0];q.s=[1,1,Math.sqrt(Math.max(.01,.34-o*o))*2]});
+ ray.v=on;ray.p=[Math.sin(an)*.03,1.12,1.15+Math.cos(an)*.03];ray.r=[.66,an,0];ray.s=[1,1.7,1];las.v=!!s.la;las.p=[((T/1300)%1-.5)*1.1,1.8,1.15];
+ const H=ex?s.hd:0;hv+=(H-hv)*(c.snap?1:Math.min(1,dt*.008));hood.r=[-1.15*hv,0,0];const bl=Math.sin(T/160)>0;lamps[0].e=!s.al?[.05,1.3,.4]:null;lamps[2].e=s.al&&(bl||c.still)?[1.9,.08,.04]:null;btn.k[1].p=[0,0,s.big?-.06:.03];scr(s.al?c.msg:'自動運轉',s.al?'訊息':'YRi-V',!!s.al);
+ let v=mode==='all'||ex?[[0,.2,0],.5+(back?PI:0),.2,mode==='all'?28:27]:V[s.w]||V.def;const ar=cv.clientWidth/Math.max(1,cv.clientHeight),kd=ar<1.3?1.32:1;v=[v[0],v[1],v[2],v[3]*kd];
+ if(!cur||c.snap)cur=[[...v[0]],...v.slice(1)];else{const k=Math.min(1,dt*.0028);cur[0]=cur[0].map((q,i)=>q+(v[0][i]-q)*k);for(let i=1;i<4;i++)cur[i]+=(v[i]-cur[i])*k}
+ const el=Math.max(.05,Math.min(1.45,cur[2]+orb.el));g.radius(ex?14:8);g.render(root,{eye:eyeAt(cur[0],cur[1]+orb.az,el,cur[3]*orb.z),tgt:cur[0],fov:.6});
+ if(ex)return back&&mode==='all'?[['後側',[0,3,zb]]]:[['機蓋',[-1.6,5.6,zf]],['操作螢幕',[h-2.1,6.8,zf+1]],['急停鈕',[h-.65,2.85,zf+.2]],['基板出口',[h+.1,1.4,0]]];
+ const L=[],P=(t,p,k='')=>L.push([t,p,k]),n=s.w;
+ P('檢查頭',[x+.9,4.4,s.hz]);if(['ng','mark','cal','proj','light','link','code'].includes(n)){P('相機',[x-.55,3.3,s.hz+.4])}
+ if(['cal','proj','ng'].includes(n))P(n==='proj'&&c.why==='dead'?'不亮的投影機':'3D 投影機',n==='proj'?[x+1.7,3.1,s.hz]:[x+1.5,2.75,s.hz+.5],n==='proj'&&c.why==='dead'?'r':'');
+ if(n==='light')P('分層光源',[x-1.1,1.95,s.hz+.4],c.why==='dim'?'r':'');if(gauge.v)P('校正塊',[1,.8,1.2]);if(board.v)P('基板',[s.bx-1.2,1.15,.9]);
+ if(n==='line'){P('入口',[-5.4,1.6,0]);P('出口',[5.4,1.6,0]);P('擋板',[1.95,1.25,-.2])}if(n==='clamp')P('夾板',[-.9,1.3,1.1]);if(n==='servo')P('X 軸',[-3,4.9,z]);if(n==='servo')P('Y 軸',[4.75,3.9,2.6]);return L}
+return{draw,orb,proj:g.proj,mode(m){mode=m;orb.reset()},look(){back=!back;orb.reset();return back}}}
+
+/* ===== 近看圖：viewBox 0 40 480 260；(s 狀態, w 原因代號, t 主題) => SVG 字串 ===== */
+const RD='#ff6a5c',GN='#46d68c',YL='#f2c230',CB='#57b6ff',SO='#aab4bb',CU='#d9813a',PC='#15603a',mid='text-anchor="middle"';
+const tx=(x,y,t,a='')=>`<text x="${x}" y="${y}" ${a.includes('fill')?a:a+' fill="#fff"'}>${t}</text>`;
+const sm=(x,y,t,f='#c5ced4',a='')=>`<text x="${x}" y="${y}" fill="${f}" ${a} style="font-size:15px">${t}</text>`;
+const bx=(x,y,w,h,f,a='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${a}/>`;
+const pa=(d,f,a='')=>`<path d="${d}" fill="${f}" ${a}/>`,ci=(x,y,r,f,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${a}/>`;
+const rp=(n,f)=>Array.from({length:n},(_,k)=>f(k)).join(''),lerp=(a,b,k)=>a+(b-a)*k,cl01=x=>Math.max(0,Math.min(1,x)),rot=(o,a,x,y)=>`<g transform="rotate(${a} ${x} ${y})">${o}</g>`,mv=(o,x,y)=>`<g transform="translate(${x} ${y})">${o}</g>`;
+const flow=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="10 9" stroke-dashoffset="${still?0:-(T/16)%19}"/>`;
+const FR=(x,y,w,h)=>bx(x,y,w,h,'none',`stroke="${YL}" stroke-width="3" stroke-dasharray="8 5"`),FC=(x,y,r)=>ci(x,y,r,'none',`stroke="${YL}" stroke-width="3" stroke-dasharray="8 5"`);
+/* 抽出區域：機台畫面以紅色顯示 */
+const EX=(s,x,y,w,h)=>bx(x,y,w,h,'#ff2d1f',`opacity="${.62*cl01(s.q)}"`),EP=(s,d)=>pa(d,'#ff2d1f',`opacity="${.62*cl01(s.q)}"`);
+/* ---- 檢查項目圖：k = r 真不良 / f 誤判 / g 良品 ---- */
+const top0=()=>bx(10,50,320,240,PC,'rx="3"'),side0=()=>bx(10,240,320,24,PC)+bx(10,264,320,4,'#0b3a22');
+const pads=()=>bx(56,120,62,100,CU,'rx="4"')+bx(222,120,62,100,CU,'rx="4"');
+const sold=()=>bx(60,124,54,92,SO,'rx="12"')+bx(226,124,54,92,SO,'rx="12"');
+const chipT=(b='#262c32')=>bx(82,130,176,80,b,'rx="3"')+bx(82,130,36,80,'#e4e8ea','rx="3"')+bx(222,130,36,80,'#e4e8ea','rx="3"');
+const chipS=()=>bx(82,176,176,54,'#262c32','rx="3"')+bx(82,174,34,58,'#e4e8ea','rx="3"')+bx(224,174,34,58,'#e4e8ea','rx="3"');
+const padS=()=>bx(50,234,72,6,CU)+bx(218,234,72,6,CU),filS=()=>pa('M52 234Q76 230 82 196V234Z',SO)+pa('M288 234Q264 230 258 196V234Z',SO);
+const lead=(d=0)=>bx(10,104,104,96,'#1b1f23','rx="4"')+pa(`M114 ${142-d}H158L196 ${220-d}H270V${234-d}H188L150 ${156-d}H114Z`,'#dfe4e7'),padL=()=>bx(176,234,138,6,CU);
+const icT=(rot180)=>{let o=rp(4,k=>bx(84+k*46,72,20,34,'#dfe4e7')+bx(84+k*46,234,20,34,'#dfe4e7'))+bx(66,100,208,140,'#1b1f23','rx="4"');const m=rot180?[248,214]:[92,126];return o+ci(m[0],m[1],13,'#e9edf0')+`<g transform="rotate(${rot180?180:0} 170 170)">${tx(170,180,'IC 74',mid+' style="font-size:30px" fill="#aab4bc"')}</g>`};
+const ld4=(dx=0,sol=1)=>rp(4,k=>bx(44+k*72,120,44,140,CU,'rx="3"')+(sol?bx(47+k*72,124,38,130,SO,'rx="10"'):'')+mv(bx(54+k*72,50,24,150,'#e4e8ea','rx="3"'),k===1||dx>40?Math.min(dx,24):0,0));
+const DRW={
+dat:(k,s)=>{let o=k==='r'?pa('M10 240Q170 206 330 240V264Q170 230 10 264Z',PC):side0();o+=bx(110,k==='r'?168:186,120,k==='r'?56:54,'#262c32','rx="3"');const y=k==='g'?240:k==='r'?222:186;
+ o+=k==='f'?EX(s,110,180,120,10):EX(s,24,k==='r'?232:236,70,8)+EX(s,246,k==='r'?232:236,70,8);return o+`<path d="M10 ${lerp(240,y,cl01(s.q))}H330" stroke="${k==='g'?GN:RD}" stroke-width="3" stroke-dasharray="9 5"/>`+sm(20,120,'虛線：機台認定的高度 0')},
+miss:(k,s)=>side0()+padS()+(k==='r'?pa('M54 234Q86 216 118 234Z',SO)+pa('M222 234Q254 216 286 234Z',SO):filS()+chipS())+(()=>{const y=k==='f'?154:204;return`<path d="M30 ${y}H310" stroke="${CB}" stroke-width="3"/>`+sm(30,y-8,'抽出高度下限',CB)+(k==='g'?EX(s,82,174,176,30):'')})()+FR(74,k==='f'?120:120,192,114),
+shift:(k,s)=>{const d=k==='r'?[34,20]:[0,0];return top0()+pads()+sold()+mv(chipT(),...d)+FR(82,130,176,80)+(k==='f'?EX(s,82,130,36,80)+EX(s,222,130,84,80)+bx(262,120,46,30,'#f1f3f4','rx="2"')+sm(236,112,'白色印字'):mv(EX(s,82,130,36,80)+EX(s,222,130,36,80),...d))},
+fall:(k,s)=>{const d=k==='r'?[34,-18]:k==='f'?[0,0]:[0,0];return top0()+bx(74,74,192,192,'#22282d','rx="14"')+ci(170+d[0],170+d[1],80,'#d5dadd')+ci(170+d[0],170+d[1],72,'#eef1f3')+pa(`M${100+d[0]} ${150+d[1]}A72 72 0 0 1 ${160+d[0]} ${99+d[1]}L${150+d[0]} ${240+d[1]}A72 72 0 0 1 ${100+d[0]} ${150+d[1]}Z`,'#30363c')+(k==='f'?ci(228,232,24,'#d5dadd')+sm(96,284,'旁邊的亮面一起被抽出',RD):'')+ci(170+d[0],170+d[1],78,'#ff2d1f',`opacity="${.45*cl01(s.q)}"`)+(k==='f'?ci(228,232,24,'#ff2d1f',`opacity="${.6*cl01(s.q)}"`):'')+FC(170,170,82)},
+flip:(k,s)=>k==='f'?top0()+bx(84,96,24,34,'#e4e8ea')+bx(232,96,24,34,'#e4e8ea')+bx(158,212,24,34,'#e4e8ea')+bx(66,126,208,90,'#1f2429','rx="4"')+ci(210,160,9,'#f4f6f7')+sm(178,190,'灰塵','#fff')+FR(80,134,180,74):top0()+pads()+sold()+chipT(k==='r'?'#e9ebe6':'#1d2227')+(k==='g'?tx(170,180,'103',mid+' fill="#e4e8ea" style="font-size:32px"'):'')+FR(122,134,96,72)+EX(s,122,134,96,72).replace('.62','.3'),
+pol:(k,s)=>{const o=top0()+(k==='f'?icT(0).replace('IC 74','1C-74A'):icT(k==='r'));return o+bx(74,108,36,36,'none',`stroke="${RD}" stroke-width="4"`)+bx(230,196,36,36,'none',`stroke="${CB}" stroke-width="4"`)+sm(116,130,'主','#ff9a90')+sm(210,220,'副',CB)},
+lift:(k,s)=>{const y=k==='f'?0:0,a=k==='r'?-13:0;const body=rot(chipS()+EP(s,'M82 174H258V182H82Z'),a,82,232);return side0()+padS()+(k==='r'?pa('M52 234Q76 230 82 196V234Z',SO)+pa('M224 234Q254 214 288 234Z',SO):filS())+(k==='r'?rot(chipS(),a,82,232)+EP(s,'M150 154L252 130 262 166 196 166Z'):chipS()+(k==='f'?EX(s,82,174,176,10):''))+`<path d="M30 ${k==='f'?190:166}H310" stroke="${CB}" stroke-width="3"/>`+sm(30,k==='f'?160:112,k==='f'?'基準抓錯，上限跟著偏低':'高度上限',CB)},
+adj:(k,s)=>top0()+bx(30,110,92,56,'#262c32','rx="3"')+bx(30,110,20,56,'#e4e8ea')+bx(102,110,20,56,'#e4e8ea')+bx(218,110,92,56,'#262c32','rx="3"')+bx(218,110,20,56,'#e4e8ea')+bx(290,110,20,56,'#e4e8ea')+(k==='r'?rot(bx(140,118,60,30,'#30363c')+bx(140,118,14,30,'#e4e8ea')+bx(186,118,14,30,'#e4e8ea')+EX(s,140,118,60,30),24,170,133):k==='f'?ci(170,140,16,'#8fc8a6')+sm(140,192,'綠油凸起')+ci(170,140,16,'#ff2d1f',`opacity="${.6*cl01(s.q)}"`):'')+FR(126,96,88,86)+sm(40,226,'檢查框內不應該有東西'),
+pos:(k,s)=>top0()+ld4(k==='r'?24:0)+(k==='f'?bx(30,200,290,16,'#f1f3f4')+EX(s,30,200,290,16):'')+EX(s,k==='r'?150:126,170,24,30)+FR(112,150,52,60)+sm(20,284,'抓到引腳前端，後面的檢查框才會跟著移動'),
+bridge:(k,s)=>top0()+ld4()+(k==='r'?pa('M152 170Q172 158 196 168V214Q172 226 152 212Z',SO)+EP(s,'M154 170Q172 158 194 168V214Q172 226 154 212Z'):k==='f'?bx(166,150,10,80,'#f1f3f4')+EX(s,166,150,10,80):'')+FR(158,124,30,130)+sm(20,284,k==='f'?'白色印字太亮，被當成錫':'檢查框放在兩支腳中間'),
+over:(k,s)=>top0()+ld4(k==='r'?24:0)+(k==='r'?EX(s,150,120,24,80):k==='f'?EX(s,114,120,52,134):EX(s,126,120,24,80))+FR(116,118,44,140)+sm(20,284,k==='f'?'連錫一起抽出，寬度變大':'檢查框等於焊墊寬度'),
+red:(k,s)=>top0()+bx(90,76,160,190,CU,'rx="5"')+(k==='r'?pa('M96 82H244V150Q200 176 160 150T96 166Z',SO)+EP(s,'M92 166Q130 134 160 150T248 150V262H92Z'):bx(95,81,150,180,SO,'rx="22"')+(k==='f'?pa('M110 180q30 -22 60 0t60 0v30q-30 16 -60 0t-60 0Z','#d2a178')+EP(s,'M110 180q30 -22 60 0t60 0v30q-30 16 -60 0t-60 0Z')+sm(86,284,'錫面反射暖色光'):''))+bx(140,50,60,70,'#e4e8ea','rx="3"')+FR(98,126,144,132),
+none:(k,s)=>top0()+bx(90,76,160,190,CU,'rx="5"')+(k==='r'?'':bx(95,81,150,180,SO,'rx="24"')+(k==='f'?bx(110,130,120,112,'#eef2f4','rx="10"'):bx(120,120,100,90,'#c9d1d6','rx="20"')))+bx(140,50,60,66,'#e4e8ea','rx="3"')+(k==='g'?EP(s,'M96 126H120V212H220V126H244V240Q170 262 96 240Z'):k==='f'?EX(s,96,244,148,8):'')+FR(94,122,152,140)+sm(86,284,k==='r'?'找不到錫的斜面':k==='f'?'錫面太平，斜面抽不出來':'紅色：抽出的錫斜面'),
+fil:(k,s)=>side0()+padL()+lead()+(k==='r'?pa('M270 234V228Q284 233 312 234Z',SO)+EP(s,'M270 234V228Q284 233 312 234Z'):pa('M270 234V210Q278 230 312 234Z',SO)+EP(s,k==='f'?'M288 226Q296 232 312 234H288Z':'M270 234V210Q278 230 312 234Z'))+FR(k==='f'?288:264,190,k==='f'?36:56,50)+`<path d="M256 ${k==='r'?228:210}H240V234" fill="none" stroke="${CB}" stroke-width="3"/>`+sm(214,k==='r'?210:204,'h',CB)+(k==='f'?sm(176,180,'檢查框離開腳尖',RD):''),
+wet:(k,s)=>side0()+padL()+lead()+(k==='g'?pa('M270 234V210Q278 230 312 234Z',SO):k==='r'?pa('M276 234C272 206 314 206 312 234Z',SO)+EP(s,'M276 234C273 218 284 212 292 213V234Z'):pa('M270 234V212Q290 214 312 234Z',SO)+EP(s,'M270 212L290 215V222H270Z'))+FR(264,190,56,50)+sm(30,284,k==='r'?'錫鼓成球狀，沒有爬上腳尖':k==='f'?'錫面略鼓，但有沾上':'錫沿著腳尖往上爬'),
+blk:(k,s)=>top0()+bx(90,76,160,190,CU,'rx="5"')+bx(95,81,150,180,SO,'rx="22"')+(k==='r'?pa('M150 180l22 -18 30 10 6 30 -34 14 -26 -14Z','#15181b')+EP(s,'M150 180l22 -18 30 10 6 30 -34 14 -26 -14Z'):k==='f'?pa('M100 130Q170 160 240 130V152Q170 184 100 152Z','#59636b')+EP(s,'M100 130Q170 160 240 130V152Q170 184 100 152Z'):'')+bx(140,50,60,66,'#e4e8ea','rx="3"')+FR(98,122,144,136)+sm(86,284,k==='f'?'錫面陰影偏暗':'檢查框涵蓋整個焊墊'),
+llift:(k,s)=>side0()+padL()+pa('M200 234Q250 222 312 234Z',SO)+lead(k==='r'?30:0)+(k==='r'?EX(s,196,190,74,14):k==='f'?pa('M196 220Q230 200 270 220Z','#f1f3f4')+EP(s,'M196 220Q230 200 270 220Z'):'')+`<path d="M170 ${k==='r'?208:212}H322" stroke="${CB}" stroke-width="3"/>`+sm(214,k==='r'?180:192,'高度上限',CB)+(k==='f'?sm(120,284,'殘留物墊高，或 3D 雜訊',RD):k==='r'?sm(120,284,'腳尖和焊墊之間有空隙',RD):''),
+ball:(k,s)=>top0()+pads()+sold()+chipT()+(k==='r'?ci(170,122,11,'#c9d1d6')+ci(196,222,8,'#c9d1d6')+ci(170,122,11,'#ff2d1f',`opacity="${.65*cl01(s.q)}"`)+ci(196,222,8,'#ff2d1f',`opacity="${.65*cl01(s.q)}"`):k==='f'?bx(140,216,60,5,'#f1f3f4')+EX(s,140,216,60,5):'')+FR(122,102,96,26)+FR(122,212,96,26)+sm(20,284,k==='f'?'細長的印字，不是球':'兩個焊墊之間、元件兩側')};
+const vNG=(s,w,t)=>{const k=w||'g',m=(k==='f'&&t.mf)||t.m,v=t.v[k],bad=k!=='g',q=cl01(s.q),miss=t.pass&&k==='f',ok=!bad||miss,x0=346,W=122,X=u=>x0+cl01((u-m[2])/(m[3]-m[2]))*W;let o=DRW[t.id](k,s);
+ o+=sm(x0,72,m[0])+tx(x0,112,q<.35?'量測中':v+m[1],`fill="${q<.35?YL:ok?GN:RD}" style="font-size:${q<.35?24:30}px"`)+bx(x0,130,W,14,'#3b444b');const lo=m[4],hi=m[5],a=lo==null?m[2]:lo,b=hi==null?m[3]:hi;o+=bx(X(a),130,X(b)-X(a),14,'#1f7a4a');
+ if(q>=.35)o+=bx(X(lerp(m[2],v,cl01((q-.35)/.5)))-3,124,6,26,'#fff');o+=sm(x0,168,'綠：合格範圍',GN);
+ if(s.v)o+=bx(x0,186,W,48,ok?'#14683c':'#c9200f','rx="4"')+tx(x0+W/2,218,miss?'漏判 OK':ok?'OK':k==='f'?'誤判 NG':'NG',mid+' style="font-size:24px"');
+ return o+bx(x0,256,18,12,'none',`stroke="${YL}" stroke-width="2.5" stroke-dasharray="5 3"`)+sm(x0+26,268,'檢查框')+bx(x0,278,18,12,'#ff2d1f','opacity=".7"')+sm(x0+26,290,'抽出區域')};
+/* ---- 機台動作圖 ---- */
+const lamp=(x,y,on,t,bad)=>ci(x,y,11,on?GN:bad?RD:'#59636b')+sm(x+20,y+5,t,bad?RD:'#fff');
+const vCirc=(s,w)=>{const od=s.hd>.4,ob=!!s.big,cut=od||ob,sw=(x,open,t)=>`<path d="M${x-30} 130H${x-16}M${x+16} 130H${x+30}" stroke="#c9d0d6" stroke-width="5"/><path d="M${x-16} 130L${x+(open?10:16)} ${open?104:130}" stroke="${open?RD:GN}" stroke-width="6"/>`+ci(x-16,130,5,'#fff')+ci(x+16,130,5,'#fff')+sm(x,168,t+(open?'：斷開':'：接通'),open?RD:GN,mid);
+ return`<path d="M60 130H90M150 130H200M260 130H330V230H60V130" fill="none" stroke="${cut?'#59636b':GN}" stroke-width="5"/>`+(cut?'':flow('M60 230V130H330V230',CB,3))+sw(120,od,'機蓋開關')+sw(230,ob,'急停鈕')+bx(300,186,150,84,cut?'#5a1512':'#14683c','rx="4"')+tx(375,222,'伺服電源',mid)+tx(375,252,cut?'切斷':'供電',mid)+bx(36,208,60,44,'#30383f','rx="3"')+tx(66,237,'24V',mid)};
+const vAir=(s,w)=>{const p=s.pr,a=-120+p/.8*240,A=v=>{const r=(-120+v/.8*240-90)*Math.PI/180;return[130+84*Math.cos(r),170+84*Math.sin(r)]},arc=(u,v,c)=>{const[x,y]=A(u),[X,Y]=A(v);return`<path d="M${x} ${y}A84 84 0 ${(v-u)/.8*240>180?1:0} 1 ${X} ${Y}" fill="none" stroke="${c}" stroke-width="16"/>`},lo=p<.45;
+ return ci(130,170,108,'#22282d','stroke="#8d99a3" stroke-width="5"')+arc(0,.45,'#7a2a22')+arc(.45,.8,'#1f7a4a')+`<path d="M130 178L${130+70*Math.sin(a*Math.PI/180)} ${170-70*Math.cos(a*Math.PI/180)}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`+ci(130,170,9,'#fff')+tx(130,232,'MPa',mid)+tx(268,100,p.toFixed(2)+' MPa',`fill="${lo?RD:GN}" style="font-size:36px"`)+sm(268,130,'需要 0.45 MPa 以上')+bx(268,170,180,26,'#59636b')+(w==='leak'&&lo?flow('M330 168L316 140M344 168V136M358 168L372 140',RD,4)+sm(330,222,'接頭漏氣',RD,mid):w==='drain'&&lo?bx(268,176,180,20,'#3f7fae')+sm(268,222,'過濾器積水，流量變小',RD):flow('M268 183H448',CB,5)+sm(268,222,'乾淨、乾燥的空氣'))};
+const vServo=(s,w)=>{const o0=s.q,x=v=>40+v*400,Y=v=>250-v*160,lag=(s.lag||0);let p='M40 250',r='M40 250';for(let i=1;i<=40;i++){const u=i/40*o0;p+=`L${x(u)} ${Y(u)}`;const y=w&&u>.4?.4+(u-.4)*(1-lag):u;r+=`L${x(u)} ${Y(y)}`}
+ return`<path d="M40 70V250H450" fill="none" stroke="#8d99a3" stroke-width="3"/>`+sm(48,80,'位置')+sm(410,274,'時間')+`<path d="${p}" fill="none" stroke="${CB}" stroke-width="5"/><path d="${r}" fill="none" stroke="${lag>.2?RD:GN}" stroke-width="5"/>`+sm(70,120,'藍：指令',CB)+sm(70,144,(lag>.2?'紅':'綠')+'：實際位置',lag>.2?RD:GN)+(lag>.5?tx(300,216,'跟不上',`fill="${RD}"`):'')};
+const vOrg=(s,w)=>{const x=lerp(390,96,cl01(s.q)),on=s.q>.97&&w!=='sens';return bx(50,190,390,14,'#8d99a3')+bx(x-34,140,68,50,'#2f5fd0','rx="4"')+tx(x,172,'軸',mid)+bx(x-4,190,8,26,'#e0a03a')+bx(80,214,34,30,'#22282d',`stroke="${w==='sens'?RD:'#aab4bc'}" stroke-width="2"`)+lamp(98,268,on,'原點感測器'+(on?'：有訊號':'：沒有訊號'),w==='sens'&&s.q>.97)+(w==='block'?ci(196,176,15,'#b0713c')+sm(196,132,'異物擋住',RD,mid):'')+flow(`M${x-44} 90H${x-120<50?50:x-120}`,CB,5)};
+const vLine=(s,w)=>{const bw=74,x=lerp(20,390,(s.bx+6)/12),sn=(p,t,dead)=>{const on=x+bw/2>p&&x-bw/2<p&&!dead;return bx(p-3,176,6,24,'#8d99a3')+ci(p,208,9,on?GN:dead?RD:'#59636b')+sm(p,236,t,dead?RD:'#c5ced4',mid)};
+ let o=sm(6,64,'上游')+sm(240,64,'YRi-V',CB,mid)+sm(474,64,'下游','#c5ced4','text-anchor="end"')+bx(100,74,280,82,'#1c2934')+bx(0,154,96,12,'#3b444b')+bx(102,154,276,12,'#59636b')+bx(384,154,96,12,'#3b444b');o+=rp(12,k=>ci(110+k*24,160,4,'#c9d0d6'))+bx(x-bw/2,142,bw,10,'#2fae6d');
+ if(w==='warp')o+=pa(`M${x-bw/2} 142Q${x} 120 ${x+bw/2} 142V152Q${x} 130 ${x-bw/2} 152Z`,'#2fae6d');if(w==='step')o+=bx(96,150,6,20,RD)+sm(116,130,'接縫高低差',RD);
+ o+=sn(130,'入口',w==='sdirt')+sn(262,'檢查位置',0)+sn(352,'出口',0)+bx(286,s.st?134:156,8,s.st?22:8,'#e0a03a');
+ const b=w==='busy',n=w==='noup';return o+lamp(28,274,!n,n?'上游沒有送板訊號':'上游訊號正常',n)+lamp(258,274,!b,b?'下游 BUSY IN 沒有來':'下游訊號正常',b)};
+const vWidth=(s,w)=>{const g=lerp(118,w==='narrow'?84:w==='wide'?150:104,s.q),y=170;return bx(20,y-g/2-16,440,16,'#b9c2c9')+bx(20,y+g/2,440,16,'#b9c2c9')+bx(150,y-48,180,96,'#1c7a48',`stroke="${w==='narrow'&&s.q>.5?RD:'#7fdcab'}" stroke-width="3"`)+tx(240,178,'基板',mid)+`<path d="M400 ${y-g/2}V${y+g/2}" stroke="${CB}" stroke-width="3"/>`+sm(410,176,'軌道寬',CB)+tx(240,288,w==='narrow'?'太窄：基板被夾住':w==='wide'?'太寬：基板會掉落或歪斜':'兩側留一點間隙，能順利滑動',mid+` fill="${w?RD:GN}" style="font-size:18px"`)};
+const vClamp=(s,w)=>{const c=s.cl,b=w==='warp'?-34*(1-.25*c):0,y=180,gap=w==='obj'?14:0;return pa(`M70 ${y}Q240 ${y+b*2} 410 ${y+gap}V${y+16+gap}Q240 ${y+16+b*2} 70 ${y+16}Z`,'#1c7a48','stroke="#7fdcab"')+[60,374].map((x,k)=>bx(x,y+16+(k?gap:0),46,40,'#59636b')+bx(x,y-16-(1-c)*34+(k?gap:0),46,16,'#e0a03a')).join('')+(w==='obj'?ci(396,y+25,8,'#b0713c')+sm(396,266,'碎屑墊高',RD,mid):'')+(w==='air'?sm(240,266,'夾板推力不足，沒有壓到底',RD,mid):'')+`<path d="M60 100H420" stroke="${CB}" stroke-width="2" stroke-dasharray="7 5"/>`+sm(240,90,'相機對焦高度',CB,mid)+(w==='warp'?sm(240,266,'板子中央翹起，高度量測會偏',RD,mid):!w?sm(240,266,'夾緊後板面平整',GN,mid):'')};
+const vMark=(s,w)=>{const cx=w==='far'?236:150,cy=w==='far'?92:170,q=s.q,sc=w==='dirt'?41:w==='far'?0:w==='type'?33:94,bad=!!w;return bx(20,50,260,240,PC,'rx="3"')+(w==='type'?bx(cx-30,cy-30,60,60,'#ffd98a'):ci(cx,cy,34,'#ffd98a'))+(w==='dirt'?pa(`M${cx-30} ${cy-10}q24 -26 44 4t20 30q-30 16 -50 -4Z`,'#6b4a2a'):'')+FR(86,106,128,128)+(q>.1?`<path d="M${86+128*((T/900)%1)} 106V234" stroke="${CB}" stroke-width="3"/>`:'')+(q>.8&&w!=='far'?`<path d="M${cx-50} ${cy}H${cx+50}M${cx} ${cy-50}V${cy+50}" stroke="${bad?RD:GN}" stroke-width="3"/>`:'')+sm(304,80,'黃框：搜尋範圍',YL)+sm(304,124,'相似度')+tx(304,164,q>.8?(w==='far'?'找不到':sc+'%'):'搜尋中',`fill="${q>.8?(bad?RD:GN):YL}" style="font-size:32px"`)+sm(304,200,'數值為示意')};
+const vLink=(s,w)=>{const cut=w==='down',er=w==='crc',n=s.v?1:0;return bx(24,100,100,90,'#262d33','rx="5"')+ci(74,145,28,'#0b2c44','stroke="#8fd3ff" stroke-width="4"')+tx(74,222,'相機',mid)+bx(356,90,100,110,'#14402a','rx="4"')+rp(4,k=>bx(370+k*20,176,12,14,'#d9a13a'))+tx(406,140,'影像卡',mid)+(cut?`<path d="M124 145H216M262 145H356" stroke="${CB}" stroke-width="8"/>`+tx(240,126,'斷開',mid+` fill="${RD}"`):`<path d="M124 145H356" stroke="#3b444b" stroke-width="12"/>`+flow('M124 145H356',er?RD:CB,6))+sm(40,262,'Rx Error',er&&n?RD:'#c5ced4')+tx(118,264,er&&n?'27':'0')+sm(180,262,'Link Down',cut&&n?RD:'#c5ced4')+tx(268,264,cut&&n?'1':'0')+sm(320,262,'CRC Error',er&&n?RD:'#c5ced4')+tx(406,264,er&&n?'14':'0')};
+const vLight=(s,w)=>{const N=['H 紅','H 綠','H 藍','M 紅','M 綠','M 藍','L 紅','L 綠','L 藍'];return bx(20,120,440,40,'#173f2a')+sm(24,112,'基準範圍（示意）',GN)+rp(9,k=>{let v=.8+.03*Math.sin(k*2.1);if(w==='dim'&&k>2&&k<6)v=.38;if(w==='dust')v=.56+.03*Math.sin(k*3);if(w==='old')v=.66-.02*(k%3);const h=125*v*cl01(s.q*1.3),x=34+k*48,bad=v<.72;return bx(x,240-h,30,h,bad?RD:['#e8574a','#46b36e','#4a8fe8'][k%3])+sm(x+15,262,N[k],'#c5ced4',mid)})};
+const vCal=(s,w)=>{const D=['北','東北','東','東南','南','西南','西','西北'],c=[150,172];return ci(...c,96,'none','stroke="#59636b" stroke-width="2"')+ci(...c,66,'none',`stroke="${GN}" stroke-width="4" stroke-dasharray="8 5"`)+rp(8,k=>{const a=(k*45-90)*Math.PI/180;let v=26+8*Math.sin(k*2);if(w==='gauge')v=k===0||k===1||k===7?90:38;if(w==='warm')v=80+4*Math.sin(k);if(w==='one')v=k===2?94:28;v*=cl01(s.q);return`<path d="M${c[0]} ${c[1]}L${c[0]+Math.cos(a)*v} ${c[1]+Math.sin(a)*v}" stroke="${v>66?RD:CB}" stroke-width="9"/>`+sm(c[0]+Math.cos(a)*112,c[1]+Math.sin(a)*112+5,D[k],'#c5ced4',mid)})+sm(290,96,'各方向測定值')+sm(290,120,'與基準值的差')+sm(290,160,'綠虛線：公差',GN)+tx(290,216,s.v?(w?'超出公差':'合格'):'量測中',`fill="${s.v?(w?RD:GN):YL}" style="font-size:28px"`)};
+const vProj=(s,w)=>{const a=(still?2:(T/520|0)%8),dead=w==='dead'&&a===2,dirt=w==='lens';return ci(150,170,70,'#173f2a')+`<clipPath id="cp"><circle cx="150" cy="170" r="70"/></clipPath><g clip-path="url(#cp)"><g transform="rotate(${a*45} 150 170)">${dead?'':rp(9,k=>bx(80+((k*18+(still?0:T/26))%162)-10,90,9,160,dirt?'#5d8fb0':'#bfe6ff',`opacity="${dirt?.35+.12*(k%3):.9}"`))}</g>${bx(122,142,56,56,'#262c32','opacity=".75"')}</g>`+rp(8,k=>{const r=(k*45-90)*Math.PI/180;return ci(150+Math.cos(r)*98,170+Math.sin(r)*98,13,w==='dead'&&k===2?RD:k===a?'#bfe6ff':'#3b444b','stroke="#8d99a3"')})+sm(290,100,'8 方向輪流投影條紋')+sm(290,126,'條紋彎曲量換算成高度')+tx(290,190,w==='dead'?'一個方向沒有條紋':dirt?'條紋模糊、對比低':'條紋清楚',`fill="${w?RD:GN}" style="font-size:21px"`)+sm(290,220,w?'該側高度資料缺漏或有雜訊':'高度資料完整')};
+const vLaser=(s,w)=>{const x=40+((still?.5:(T/1500)%1))*230,d=w?22:0;return bx(20,230,290,16,PC)+bx(90,176,150,54,'#3a4a57','rx="3"')+`<path d="M${x} 60V${x>90&&x<240?176:230}" stroke="#ff4a3c" stroke-width="4"/>`+bx(x-26,46,52,24,'#59636b','rx="3"')+`<path d="M24 230H90V176H240V230H306" fill="none" stroke="${CB}" stroke-width="4" transform="translate(0 0)"/>`+(s.q>.2?`<path d="M24 230H90V176H240V230H306" fill="none" stroke="${w?RD:GN}" stroke-width="4" stroke-dasharray="8 5" transform="translate(${d} ${-d*.6})"/>`:'')+sm(330,110,'藍：3D 投影結果',CB)+sm(330,138,(w?'紅':'綠')+'：雷射結果',w?RD:GN)+tx(330,200,w?'位置對不上':'兩者重合',`fill="${w?RD:GN}"`)};
+const vCode=(s,w)=>{const P=[3,1,2,1,1,3,2,1,3,1,1,2,3,1,2,2,1,3,1,2];let x=60,o=bx(40,90,250,130,'#f1f3f4','rx="3"');P.forEach((p,k)=>{if(k%2===0)o+=bx(x,106,p*5,98,w==='pale'?'#b4babf':'#15181b');x+=p*5.6+2});if(w==='dirt')o+=pa('M120 100q40 20 70 0l20 60q-50 40 -90 10Z','#8a6b46','opacity=".95"');const r=w==='pos'?[150,170,200,110]:[34,82,262,146];o+=FR(...r)+`<path d="M${r[0]+r[2]*((T/1000)%1)} ${r[1]}v${r[3]}" stroke="${RD}" stroke-width="3"/>`;return o+sm(318,110,'黃框：讀取範圍',YL)+tx(318,168,s.q<.8?'讀取中':w?'讀不到':'讀取完成',`fill="${s.q<.8?YL:w?RD:GN}" style="font-size:24px"`)};
+const win=(t,c,b)=>bx(50,60,380,220,'#22303a','rx="5" stroke="#6b7780" stroke-width="2"')+bx(50,60,380,40,c,'rx="5"')+tx(66,87,t)+b;
+const vScr=(s,w,t)=>{const k=t.id;
+ if(k==='disk'){const u=w?lerp(.8,w==='full'?.99:.92,s.q):lerp(.93,.52,s.q);return bx(60,110,360,80,'#22282d','stroke="#8d99a3" stroke-width="3" rx="5"')+bx(64,114,352*u,72,u>=.9?'#c9200f':'#2f7fbf')+`<path d="M${64+352*.9} 100V200" stroke="${YL}" stroke-width="4"/>`+sm(64+352*.9,92,'警告線 90%',YL,mid)+tx(240,160,'影像資料 '+Math.round(u*100)+'%',mid+' style="font-size:26px"')+sm(240,232,w?'影像一直累積，磁碟快滿了':'備份並清除舊影像後，空間恢復',w?RD:GN,mid)}
+ if(k==='net'){const N=[[70,'檢查機'],[240,'交換器'],[410,'伺服器／複判站']];const i=w==='cable'?0:1,cut=!!w&&s.v;return`<path d="M110 150H200" stroke="${cut&&i===0?RD:'#59636b'}" stroke-width="8"/><path d="M280 150H370" stroke="${cut&&i===1?RD:'#59636b'}" stroke-width="8"/>`+(cut&&i===0?'':flow('M110 150H200',CB,4))+(cut?'':flow('M280 150H370',CB,4))+N.map((n,j)=>bx(n[0]-42,112,84,76,j===2&&w==='srv'&&s.v?'#5a1512':'#30383f','rx="4" stroke="#8d99a3"')+sm(n[0],216,n[1],'#fff',mid)+ci(n[0],150,12,cut&&(j===2)?RD:GN)).join('')+(cut?tx(i?325:155,104,'✕',mid+` fill="${RD}" style="font-size:34px"`):'')+sm(240,262,cut?(w==='cable'?'網路線鬆脫':w==='ip'?'IP 位址或路徑設定不對':'對方電腦沒有開機或服務沒有啟動'):'資料正常傳送',cut?RD:GN,mid)}
+ if(k==='data'){const L=['檢查程式','元件庫','標記庫','軌道寬度'],b=w==='lib'?1:w==='file'?0:-1;return win('讀取檢查資料','#1f4f9e',L.map((n,i)=>{const on=s.q*4>i+.6,bad=on&&i===b;return ci(86,130+i*36,10,bad?RD:on?GN:'#59636b')+tx(110,137+i*36,n)+(on?tx(300,137+i*36,bad?'找不到':'已讀取',`fill="${bad?RD:GN}"`):'')}).join(''))}
+ if(k==='pass'){return win(s.v&&w?'733':'切換操作員',s.v&&w?'#c9200f':'#1f4f9e',tx(80,146,'密碼')+bx(150,120,230,40,'#f1f3f4','rx="3"')+rp(Math.round(s.q*6),n=>ci(172+n*26,140,7,'#101316'))+tx(240,224,s.v?(w?'密碼錯誤！':'登入完成'):'輸入中',mid+` fill="${s.v?(w?RD:GN):YL}" style="font-size:26px"`))}
+ if(k==='off'){return win('3053','#1f4f9e',tx(240,156,'關機確認',mid+' style="font-size:28px"')+bx(110,196,110,50,w?'#30383f':'#14683c','rx="4"')+tx(165,228,'是',mid)+bx(260,196,110,50,w?'#8a5a12':'#30383f','rx="4"')+tx(315,228,'否',mid))}
+ if(k==='wait'){const n=w?3:1;return win('等待複判','#8a5a12',rp(3,i=>bx(76+i*116,120,100,76,'#15603a','rx="3"')+(i<n?bx(100+i*116,140,50,34,'none',`stroke="${RD}" stroke-width="4"`):''))+tx(240,240,s.v?(w?'沒有人判定，基板停在機內':'判定完成，基板放行'):'人員看影像判定良品或不良',mid+` fill="${s.v?(w?RD:GN):YL}" style="font-size:19px"`))}
+ const n=Math.round(lerp(1,5,s.q));return win('同位置連續不良','#c9200f',rp(5,i=>bx(68+i*72,122,60,70,'#15603a','rx="3"')+(w&&i<n?bx(82+i*72,140,28,22,'none',`stroke="${RD}" stroke-width="4"`)+tx(98+i*72,186,'NG',mid+` fill="${RD}" style="font-size:15px"`):'')).toString())+tx(240,244,w?'同一位置一直 NG，停機檢查':'偶發不良，不會停機',mid+` fill="${w?RD:GN}" style="font-size:20px"`)};
+const vTemp=(s,w)=>{const t=w==='cold'?13:w==='hot'?33:lerp(18,24,s.q),Y=v=>270-(v-5)*6,bad=w;return bx(80,70,40,200,'#22282d','rx="20" stroke="#8d99a3" stroke-width="3"')+bx(124,Y(28),16,48,'#1f7a4a')+bx(142,Y(35),10,120,'#8a5a12')+bx(90,Y(t),20,266-Y(t),bad?RD:CB,'rx="8"')+tx(200,110,t.toFixed(0)+' °C',`fill="${bad?RD:GN}" style="font-size:40px"`)+sm(200,150,'綠：精度保證 20～28 °C',GN)+sm(200,178,'橘：可運轉 15～35 °C','#f0a54a')+sm(200,220,w==='cold'?'剛開機或室溫低，機構還沒穩定':w==='hot'?'超過精度保證範圍，量測會飄':'暖機後，溫度進入精度保證範圍')};
+const NEAR={ng:['檢查內容',vNG],circ:['安全迴路',vCirc],air:['供氣壓力',vAir],servo:['指令與實際位置',vServo],org:['回原點',vOrg],line:['基板傳送',vLine],width:['軌道寬度（俯視）',vWidth],clamp:['基板固定（側面）',vClamp],mark:['相機看到的標記',vMark],link:['相機連線',vLink],light:['光源亮度',vLight],cal:['3D 校正的八個方向',vCal],proj:['條紋投影',vProj],laser:['3D 雷射',vLaser],code:['條碼讀取',vCode],scr:['畫面與資料',vScr],temp:['溫度',vTemp]};
+
+/* ===== 主題資料 =====
+   NG：檢查項目，依原廠零件庫手冊 SI2407001J-000 第 13 章整理；MC：機台訊息，依現象整理，沒有原廠代碼 */
+const P0={bx:-6.2,cl:0,st:0,hx:-.6,hz:-.3,lt:0,pj:0,la:0,q:0,v:0,al:0,hd:0,big:0,jam:0,sk:0,pr:.55,lag:0,w:'ng'},DISC=['lt','pj','la','v','al','big','jam','w'];
+const inB=w=>[1100,'基板傳入並夾緊',{bx:0,cl:1,st:1,w},0,'基板停在檢查位置，兩側夾板夾緊。'];
+/* m：[量測名稱, 單位, 最小, 最大, 合格下限, 合格上限]；v：各情況的量測值 */
+const NG=[
+{id:'miss',n:'缺件',jp:'欠品',sec:'13.3',kw:'沒有零件 掉件 missing 欠品 缺少元件 漏件',m:['檢出面積','%',0,100,70,null],v:{r:2,f:0,g:98},see:'用高度抽出元件上表面。下限大約設在元件高度的一半到三分之二。',
+ r:'焊墊上沒有元件，抽不到任何面積，結果接近 0%。',f:'元件其實在。抽出高度下限設得比元件還高，所以抽不到。',ft:'高度下限太高',ok:'元件上表面都在抽出範圍內，面積接近 100%。',rule:'手冊建議依元件種類，把判定值設在 60%～90%。',chk:['看影像確認元件是否真的不在','不在：查貼片機拋料、吸嘴、錫膏黏性','元件在：看抽出區域，調整高度下限','換過替代料時，核對元件高度']},
+{id:'shift',n:'位置偏移',jp:'位置ズレ',sec:'13.4',kw:'偏移 歪斜 偏位 角度 shift 位移',m:['偏移量',' mm',0,.5,null,.2],v:{r:.34,f:.29,g:.04},see:'晶片元件抽出兩端電極，其他元件抽出本體邊緣，再和檢查框比較。',
+ r:'元件整個往一邊偏，中心和檢查框中心差太多。',f:'元件位置正常。旁邊的白色印字一起被抽出，算出來的中心跑掉。',ft:'抽到旁邊印字',ok:'兩端電極中心和檢查框中心幾乎重合。',rule:'電極檢出看距離和 X、Y、角度偏移；本體檢出看四個方向各自的偏移量。',chk:['看影像確認偏移方向','同一方向整片偏：查標記和貼裝座標','只有單顆偏：查吸嘴、錫膏和元件尺寸','誤判：調整最小檢出尺寸，排除小雜訊']},
+{id:'fall',n:'鋁電解電容傾倒',jp:'倒れ',sec:'13.5',kw:'傾斜 歪倒 電解電容 ALC 倒下',m:['超出量',' mm',0,1,null,.3],v:{r:.72,f:.55,g:.06},see:'從正上方抽出鋁殼圓面，看它相對底座偏了多少。',
+ r:'鋁殼往一邊倒，圓面超出檢查框。',f:'鋁殼是正的。旁邊亮面一起被抽出，範圍變大。',ft:'抽到旁邊亮面',ok:'鋁殼在底座正中央。',rule:'檢查框是圓形時，偏移量是指超出圓框的量。',chk:['從側面看電容有沒有傾斜','確認基板傳送或人工取放時沒有碰撞','誤判：確認排除光的高度設定有作用']},
+{id:'flip',n:'正反面顛倒',jp:'表裏反転',sec:'13.6',kw:'翻面 反白 反面 翻件 upside down 側翻',m:['平均亮度','',0,255,null,200],v:{r:230,f:210,g:50},pass:1,see:'看元件本體中央的亮度。晶片電阻正面暗，背面亮。',
+ r:'電阻翻面，白色底面朝上。平均亮度約 230，超過 200。',f:'小電晶體改看最亮和最暗的差。表面有灰塵時，翻面的元件也會有亮點，可能被當成良品。',ft:'灰塵造成漏判',ok:'正面朝上，平均亮度約 50，低於 200。',rule:'手冊標準：晶片電阻平均亮度 200 以下合格；小電晶體最大減最小要超過 30。',mf:['最大－最小','',0,255,30,null],chk:['看影像上有沒有印字','查料帶內是否已經翻面，再查吸嘴取料','小電晶體建議搭配極性和引腳浮起一起檢查','清除元件表面灰塵']},
+{id:'pol',n:'極性錯誤',jp:'極性違い',sec:'13.7～13.11',kw:'反向 極反 方向 polarity 文字 OCR 字元 圖樣 錯件',m:['亮度差','',-150,150,50,null],v:{r:4,f:22,g:100},see:'比較主框和副框的亮度。極性點在主框內，兩框就會有明顯差異。',
+ r:'元件轉了 180 度，極性點不在主框。亮度差接近 0，或變成負值。',f:'方向正確，但換了廠牌，極性點的位置或亮度不同。',ft:'廠牌不同',ok:'極性點在主框，亮度差約 100。',rule:'除了亮度比較，也可以用圖樣、文字、高度或形狀來判斷極性。',chk:['對照基板絲印和元件極性點','反了：查料帶方向和程式角度','換廠牌：重新登錄圖樣或文字','文字分數低：把該字型登錄到 OCR']},
+{id:'pos',n:'位置補正失敗',jp:'位置補正',sec:'13.16',kw:'補正 肩 先端 引腳位置',m:['檢出面積','%',0,100,60,null],v:{r:31,f:24,g:93},see:'先找出引腳根部或前端的位置，後面的檢查框才能跟著移動。這一步本身不是在找不良。',
+ r:'引腳偏得太多，超出搜尋範圍，只抓到一部分。',f:'引腳正常，但焊墊旁的印字也被抽出，位置算錯。',ft:'抽到雜訊',ok:'抓到引腳前端，後面的檢查框會跟著對準。',rule:'這一步失敗時，後面的焊錫檢查容易跟著出錯，先處理這一項。',chk:['看抽出區域是不是只有引腳','用高度當排除條件，去掉周圍雜訊','調大最小檢出尺寸','引腳真的彎曲時，查供料和取放']},
+{id:'bridge',n:'引腳橋接',jp:'ブリッジ',sec:'13.17',kw:'短路 連錫 short 錫橋',m:['錫寬',' mm',0,.4,null,.12],v:{r:.3,f:.22,g:0},see:'檢查框放在兩支引腳中間，抽出亮的錫。',
+ r:'兩支引腳中間有錫連在一起，寬度接近整個檢查框。',f:'中間的白色印字太亮，被當成錫。',ft:'抽到白色印字',ok:'引腳之間沒有抽出任何東西。',rule:'抽出的寬度接近檢查框寬度時，判定為橋接。',chk:['放大影像確認錫有沒有相連','真橋接：查鋼板底面清潔、錫膏量、貼裝壓力','多片同位置：查鋼板開孔','誤判：調整亮度下限']},
+{id:'adj',n:'元件間橋接、異物',jp:'隣接ブリッジ',sec:'13.15',kw:'異物 多件 多餘元件 掉落元件 FOD 外來物',m:['異物尺寸',' mm',0,2,null,.4],v:{r:1.2,f:.6,g:0},see:'元件周圍用高度抽出凸起物。下限約 0.1～0.2 mm。',
+ r:'兩顆元件中間多了一顆散落的元件。',f:'防焊層或印字稍微凸起，高度剛好超過下限。',ft:'高度下限太低',ok:'檢查框內沒有凸起物。',rule:'最小檢出尺寸，設成和板上最小元件差不多。',chk:['看影像確認是不是散落元件','是：查貼片機拋料位置和上一站','誤判：把高度下限略微提高']},
+{id:'over',n:'引腳偏出焊墊',jp:'リードはみ出し',sec:'13.18',kw:'引腳偏移 彎腳 翹腳 lead',m:['橫向偏移',' mm',0,.4,null,.12],v:{r:.26,f:.2,g:.02},see:'抽出引腳前端，看它超出焊墊多少。',
+ r:'其中一支引腳彎向旁邊，超出焊墊。',f:'引腳正常。錫也一起被抽出，寬度變大。',ft:'連錫一起抽出',ok:'引腳在焊墊範圍內。',rule:'這一項可以切換成 IPC 基準。',chk:['全部引腳同方向：元件整體偏移','只有一支：引腳彎曲，查托盤或料帶','誤判：重新調整引腳的抽出條件']},
+{id:'lift',n:'元件浮起',jp:'チップ浮き／ボディ浮き',sec:'13.12～13.14',kw:'墓碑 立碑 浮件 翹起 浮高 tombstone 立件',m:['超高面積','%',0,100,null,20],v:{r:58,f:46,g:3},see:'抽出高於上限的表面，算出佔了多少面積。也可以比較兩端的高度。',
+ r:'一端翹起來，超過高度上限的面積變大。',f:'元件是平的。高度基準抓錯，整顆元件都被算高。',ft:'高度基準不準',ok:'元件平貼，幾乎沒有超過上限的面積。',rule:'高度比較只能抓單邊浮起；整顆平均浮高要靠高度上限抓。',chk:['看 3D 影像是哪一端翹起','立碑：查兩端錫量和爐溫','整片都高：先查高度基準','元件下方是否有異物']},
+{id:'llift',n:'引腳浮起',jp:'リード浮き',sec:'13.25～13.26',kw:'翹腳 浮腳 空焊 lead lift 共面性',m:['超高面積','%',0,100,null,20],v:{r:71,f:38,g:2},see:'檢查框放在引腳前端，抽出高於上限的部分。',
+ r:'引腳前端沒有貼到焊墊，高度超過上限。',f:'引腳有焊好。殘留物或 3D 雜訊讓局部變高。',ft:'殘留物或雜訊',ok:'引腳前端貼住焊墊，高度在範圍內。',rule:'實際判定看超過上限的面積比例；另一個 3D 步驟只記錄高度。',chk:['從斜角相機影像看腳尖有沒有空隙','真浮起：查引腳共面性和元件受力','清掉殘留物後再測','同方向一直有雜訊：查投影機']},
+{id:'dat',n:'高度基準異常',jp:'高さ基準',sec:'13.2',kw:'基準高度 板彎 板翹 datum 高度 0',m:['基準偏差',' µm',0,300,null,80],v:{r:190,f:240,g:10},see:'用亮度抽出基板線路，把它當成高度 0。其他高度都從這裡算起。',
+ r:'基板彎曲，這一區的板面本來就比較高。',f:'基準抓到元件上面，高度 0 整個跑掉。',ft:'抽到元件',ok:'基準落在元件旁邊的板面上。',rule:'可用「高度資訊」或「檢查框內」兩種方式；檢查框內要用遮罩排除元件。',chk:['看抽出區域是不是落在線路上','換了板色或板廠時，重新調整抽出條件','板彎：查夾板、支撐和爐後板溫','這一項不準時，浮起和錫高都會跟著誤判']},
+{id:'red',n:'焊墊露銅',jp:'赤目',sec:'13.19',kw:'紅眼 露銅 少錫 錫少 錫不足',m:['露出面積','%',0,100,null,25],v:{r:62,f:34,g:3},see:'抽出銅的顏色，算出焊墊露出多少。',
+ r:'錫太少，焊墊的銅露出來。',f:'錫有蓋滿，但錫面反射出偏紅的顏色。',ft:'反光偏紅',ok:'錫蓋住整個焊墊，看不到銅色。',rule:'標準設定以銅箔顏色為準。焊墊表面處理不同時，要調整顏色範圍。',chk:['確認是不是真的露銅','查錫膏印刷量和鋼板開孔','查元件引腳與焊墊的沾錫性','誤判：調整顏色範圍']},
+{id:'none',n:'未焊錫',jp:'未はんだ',sec:'13.20',kw:'漏印 無錫 沒有錫 空焊 no solder 漏焊',m:['斜面面積','%',0,100,30,null],v:{r:0,f:18,g:66},see:'錫有斜面，影像上顏色較深。抽出這些斜面，判斷有沒有錫。',
+ r:'焊墊上完全沒有錫，找不到任何斜面。',f:'有錫，但錫面很平，斜面太少。',ft:'錫面太平',ok:'焊墊四周都找得到錫的斜面。',rule:'斜面面積低於需要的比例，就判定為未焊錫。',chk:['看前站錫膏檢查有沒有漏印','查鋼板開孔是否堵塞','誤判：看斜面顏色範圍是不是太窄']},
+{id:'fil',n:'錫量不足（爬錫）',jp:'はんだフィレット',sec:'13.21～13.22',kw:'爬錫 吃錫 焊錫高度 少錫 fillet 錫角 體積 空焊',m:['錫高',' mm',0,.3,.08,null],v:{r:.03,f:.05,g:.17},see:'用 3D 量腳尖旁邊錫的高度、角度，也可以量體積。',
+ r:'錫太少，腳尖旁邊幾乎沒有斜坡。',f:'錫是好的。檢查框沒有對到腳尖，只量到斜坡末端。',ft:'檢查框位置不對',ok:'錫從焊墊往上爬到腳尖，高度足夠。',rule:'可以選高度、角度或兩者一起判定。這一項可以切換成 IPC 基準。',chk:['看 3D 影像的斜坡形狀','查錫膏量和爐溫曲線','確認位置補正有對到引腳前端','同方向都不良：查投影機和 3D 校正']},
+{id:'wet',n:'沾錫不良',jp:'不塗れ',sec:'13.21、13.23',kw:'不沾錫 拒焊 虛焊 潤濕 冷焊 空焊 wetting',m:['不良面積','%',0,100,null,20],v:{r:57,f:28,g:2},see:'沾錫不良時，錫面會變平，或朝相反方向鼓起來。',
+ r:'錫鼓成球狀，沒有沿著腳尖往上爬。',f:'錫有沾上，只是量多，表面略鼓。',ft:'錫面略鼓',ok:'錫面往腳尖方向平順爬升。',rule:'2D 看反光偏亮的區域；3D 看有沒有相反方向的斜面。',chk:['查引腳或焊墊是否氧化','查錫膏是否過期、停留太久','查爐溫是否不足','誤判：放寬允許面積前，先留實物比對']},
+{id:'blk',n:'焊錫內黑色異物',jp:'黒異物',sec:'13.24',kw:'黑點 髒污 異物 殘留 助焊劑',m:['暗色面積','%',0,100,null,10],v:{r:31,f:17,g:1},see:'抽出錫面上顏色很暗的區域。',
+ r:'錫裡面夾了一塊黑色異物。',f:'沒有異物，是錫面陰影偏暗。',ft:'陰影偏暗',ok:'錫面顏色均勻，沒有暗塊。',rule:'暗色面積超過允許比例，就判定為異物。',chk:['用顯微鏡確認','查助焊劑殘留和爐內清潔','誤判：把檢查框略微縮小，避開陰影']},
+{id:'ball',n:'錫珠',jp:'はんだボール',sec:'13.27',kw:'錫球 solder ball 錫渣',m:['長邊尺寸',' mm',0,1,null,.13],v:{r:.24,f:.7,g:0},see:'在兩個焊墊中間、元件兩側找凸起的小球。',
+ r:'元件兩側有錫珠，長邊和短邊都超過設定。',f:'抽到細長的印字。只看長邊就會誤判。',ft:'抽到細長印字',ok:'元件兩側很乾淨。',rule:'同時限制長邊和短邊，可以排除細長的印字；也可以依高度抽出。',chk:['確認是不是會移動的錫珠','查錫膏回溫、受潮和升溫速度','查鋼板開孔是否過大','誤判：改成長邊、短邊都要符合']}
+];
+const ngSteps=t=>{const bad=[1300,'判定 NG',{v:1,al:1},1,''];return{i:{w:'ng'},s:[inB('ng'),[900,'檢查頭移到元件上方',{hx:.9,hz:.35},0,'相機對準這顆元件，先找到檢查框的位置。'],[1300,'打光、投影並取像',{lt:1,pj:1},0,'取得彩色影像和 3D 高度，供後面的檢查使用。'],[1500,'抽出並量測',{q:1},0,t.see],bad],
+ c:[['真的不良','r','需要處理製程。',{4:[t.r]}],[t.pass?'漏判：'+t.ft:'誤判：'+t.ft,'f','需要調整元件庫。',{4:[t.f,t.pass?{al:0}:{},t.pass?'不良品被判成 OK':'良品被判成 NG']}]],
+ ok:[inB('ng'),[900,'檢查頭移到元件上方',{hx:.9,hz:.35},0,'相機對準這顆元件。'],[1300,'打光、投影並取像',{lt:1,pj:1},0,'取得彩色影像和 3D 高度。'],[1500,'抽出並量測',{q:1},0,t.see],[1300,'判定 OK',{v:1},0,t.ok]]}};
+const HB={bx:0,cl:1,st:1};
+const MC=[
+{id:'cover',g:0,n:'機蓋打開、急停按下',kw:'安全 聯鎖 緊急停止 急停 門 cover emergency 前蓋 後蓋',rx:/急停|紧急|緊急|非常停止|機蓋|机盖|安全[蓋盖门門]|カバー|前[蓋盖]|後[蓋]|后盖|emergency|cover (is )?open|interlock|联锁|聯鎖/i,near:'circ',i:{...HB},s:[[1000,'機台自動運轉',{},0,'安全迴路全部接通，軸可以動作。'],[1100,'安全接點打開',{hd:1},1,''],[1000,'伺服斷電，軸停止',{al:1},1,'檢查頭停在原地，基板留在機內。'],[1300,'等待排除與復位',{},1,'排除原因後復位，機台要重新回原點。']],
+ c:[['機蓋打開','door','前蓋或後蓋沒有關到底。',{1:['機蓋一打開，安全迴路立刻中斷。',{},'機蓋打開']}],['急停鈕按下','btn','急停鈕按下後會卡住。',{1:['急停鈕按下，安全迴路立刻中斷。',{hd:0,big:1},'急停鈕按下']}]],ok:[[900,'機蓋打開，機台停止',{hd:1},0,'先確認裡面沒有工具、基板碎片和手。'],[1200,'關閉機蓋',{hd:0},0,'接點重新閉合。'],[1000,'復位後繼續',{},0,'依畫面回原點，再繼續生產。']],oi:{...HB,hd:1},chk:['確認機內沒有手和工具','前蓋、後蓋都關到底','旋轉放開急停鈕','復位後先回原點，再處理機內基板'],src:'一般安全迴路原理'},
+{id:'air',g:0,n:'氣壓不足',kw:'空氣 供氣 壓力 pressure 漏氣 0.45',rx:/气压|氣壓|空气压|空氣壓|供气|供氣|エア|air (pressure|supply)/i,near:'air',i:{pr:.55},s:[[1000,'壓力正常',{},0,'夾板和擋板都靠壓縮空氣動作。'],[1500,'壓力往下掉',{pr:.36},1,''],[1300,'低於需要值，機台停止',{al:1},1,'壓力不夠，夾板夾不緊，擋板也可能升不起來。']],
+ c:[['接頭或管路漏氣','leak','靠近可聽到漏氣聲。',{1:['接頭鬆開或管子破損，空氣漏掉。']}],['過濾器積水、堵塞','drain','流量變小。',{1:['過濾器積水或髒污，動作時壓力掉得特別多。']}],['廠務供氣不足','main','其他機台也會同時異常。',{1:['來源壓力本身偏低。']}]],ok:[[1200,'壓力穩定在 0.55 MPa',{},0,'高於需要的 0.45 MPa。']],chk:['看機台壓力表，要在 0.45 MPa 以上','管子內徑要 8 mm 以上','聽有沒有漏氣聲','排掉過濾器的水','其他機台也低時，通知廠務'],src:'0.45 MPa、內徑 8 mm：原廠安裝程序書 SI2204013E-000'},
+{id:'temp',g:0,n:'溫度異常、暖機未完成',kw:'暖機 溫度 warm up 室溫 恆溫',rx:/温度|溫度|暖机|暖機|warm ?up|temperature/i,near:'temp',i:{...HB},s:[[1200,'讀取目前溫度',{q:.3},0,'溫度會讓機構和鏡頭產生微小變化。'],[1200,'不在精度保證範圍',{q:.5},1,''],[1300,'提示暖機或停止檢查',{al:1},1,'這時量出來的位置和高度容易偏。']],
+ c:[['剛開機，溫度太低','cold','需要暖機。',{1:['低於 15 °C，超出可運轉範圍。']}],['室溫太高','hot','查空調和散熱。',{1:['能運轉，但超過 28 °C，不保證精度。']}]],ok:[[2200,'暖機後溫度穩定',{q:1},0,'進入 20～28 °C，可以開始檢查。']],chk:['確認室溫在 20～28 °C','停機一段時間後先暖機','清潔散熱風扇濾網','暖機後再做 3D 校正'],src:'溫度範圍：原廠安裝程序書 SI2204013E-000'},
+{id:'conv',g:1,n:'基板傳入或傳出逾時',kw:'卡板 傳送 timeout 皮帶 感測器 超時',rx:/传入|傳入|传出|傳出|搬入|搬出|传送|傳送|卡板|输送|輸送|コンベ|conveyor|board (in|out|transfer)|超时.*基板|基板.*(超时|超時|残留|殘留)/i,near:'line',i:{},s:[[1200,'基板離開上游',{bx:-5.2},0,'皮帶帶著基板往機內走。'],[1300,'基板停在半路',{bx:-3.6,jam:1},1,''],[1200,'等不到到位訊號',{},1,'皮帶一直轉，檢查位置的感測器都沒有訊號。'],[1200,'逾時停機',{al:1,jam:0},1,'先找到基板在哪裡，再處理。']],
+ c:[['接縫有高低差','step','機台之間沒有對齊。',{1:['前緣撞到接縫，過不去。',{bx:-4.9}]}],['感測器髒污','sdirt','板子到了，訊號沒來。',{0:['基板正常往機內走。',{bx:-2}],1:['基板走到檢查位置，入口感測器卻一直沒有變化。',{bx:0,jam:0},'感測器沒有反應']}],['基板彎曲','warp','爐後板溫高或板太薄。',{1:['板邊翹起，頂到軌道。']}]],ok:[[1200,'基板離開上游',{bx:-3},0,'入口感測器有反應。'],[1200,'擋板升起，基板到位',{bx:0,st:1},0,'檢查位置感測器有訊號。'],[900,'夾板夾緊',{cl:1},0,'可以開始檢查。'],[1300,'檢查後傳出',{cl:0,st:0,bx:6.2},0,'出口感測器確認基板離開。']],chk:['先按急停，再打開機蓋','找出機內每一片基板','看機台接縫高低差，輸送高度規格 900±10 mm','清潔感測器','核對軌道寬度'],src:'高度規格：原廠安裝程序書 SI2204013E-000'},
+{id:'smema',g:1,n:'等待上下游訊號',kw:'SMEMA BUSY 訊號 上游 下游 不送板 不出板 連線',rx:/SMEMA|BUSY|上游|下游|前工程|後工程|后工程|upstream|downstream|等待(基板|传出|傳出)/i,near:'line',i:{...HB},s:[[1000,'檢查完成，準備傳出',{cl:0,st:0},0,'夾板放開，擋板下降。'],[1100,'確認下游能不能收板',{},0,'機台看下游送來的 BUSY IN 訊號。'],[1300,'一直沒有收到訊號',{},1,''],[1200,'基板留在機內等待',{al:1},1,'基板不會自己送出去，避免撞到下游的板子。']],
+ c:[['下游沒有要板','busy','下游滿板、停機或線沒接好。',{2:['下游的訊號一直沒有來。']}],['上游沒有送板','noup','機台空等。',{0:['機內已經沒有基板。',{bx:-6.2}],1:['機台告訴上游可以送板。',{},'向上游要板'],2:['上游沒有回應，基板送不進來。'],3:['機台一直停在等待基板的狀態。',{al:0},'持續等待']}]],ok:[[1000,'下游可以收板',{cl:0,st:0},0,'BUSY IN 有訊號。'],[1500,'基板傳出',{bx:6.2},0,'順利送到下游。']],chk:['看下游是不是滿板或停機','進入「單元」→「I/O」，選輸送，看 BUSY IN','檢查後下方 SMEMA 接頭有沒有鬆','手動切換 BUSY OUT，請對方機台確認有沒有收到'],src:'I/O 確認方法：原廠安裝程序書 SI2204013E-000 4.5 節'},
+{id:'width',g:1,n:'軌道寬度不符',kw:'寬度 調寬 軌道 rail width',rx:/宽度|寬度|轨道宽|軌道寬|幅|width/i,near:'width',i:{q:0},s:[[1000,'讀取程式的基板寬度',{q:.2},0,'換機種時，軌道會依程式移動。'],[1300,'軌道移到定位',{q:1},1,''],[1200,'基板無法正常傳送',{al:1},1,'先不要硬推基板，確認寬度再繼續。']],
+ c:[['軌道太窄','narrow','基板被夾住。',{1:['軌道比基板窄，板子進不來。']}],['軌道太寬','wide','基板歪斜或掉落。',{1:['兩邊間隙太大，板子可能掉下去。']}]],ok:[[1500,'軌道移到定位',{q:1},0,'兩側留一點間隙。'],[1200,'基板順利進入',{bx:0},0,'板子沒有歪斜，也沒有卡住。']],chk:['量實際板寬，和程式核對','確認叫出的是正確程式','清除軌道和螺桿上的異物','調整後用空板試傳'],src:'一般傳送原理'},
+{id:'clamp',g:1,n:'基板固定不良',kw:'夾板 夾緊 clamp 擋板 stopper 固定',rx:/夹|夾板|夾緊|固定|挡板|擋板|クランプ|ストッパ|clamp|stopper/i,near:'clamp',i:{bx:0,st:1},s:[[900,'基板到位',{},0,'擋板擋住基板前緣。'],[1200,'夾板壓下',{cl:.55},1,''],[1300,'夾緊確認失敗',{al:1},1,'板面不平，對焦和高度量測都會受影響。']],
+ c:[['板邊有碎屑','obj','異物墊高其中一側。',{1:['碎屑卡在夾板下面，一側壓不平。']}],['基板翹曲','warp','中央往上拱。',{1:['兩邊夾住了，中間還是翹的。',{cl:1}]}],['夾板推力不足','air','氣壓低或汽缸卡住。',{1:['夾板下降到一半就停住。']}]],ok:[[1200,'夾板壓下',{cl:1},0,'兩側同時夾緊，板面平整。']],chk:['清潔夾板和軌道邊緣','看基板有沒有翹曲','確認氣壓','單獨動作一次，看感測器有沒有變化'],src:'一般機構原理'},
+{id:'mark',g:2,n:'標記辨識失敗',kw:'fiducial mark 基準點 識別 光學點 壞板標記',rx:/标记|標記|基准点|基準点|マーク|fiducial|\bmark\b|识别(错误|失败)|認識/i,near:'mark',i:{...HB},s:[[1000,'相機移到標記上方',{hx:1.5,hz:.9,lt:1},0,'標記用來算出基板的位置和角度。'],[1200,'在範圍內搜尋',{q:.7},0,'依登錄的形狀和大小尋找。'],[1200,'找不到合格的標記',{q:1},1,''],[1200,'停止檢查',{al:1},1,'位置算不出來，後面的檢查框都對不準。']],
+ c:[['標記髒污、氧化','dirt','形狀不完整。',{2:['標記被遮住一部分，相似度太低。']}],['標記不在範圍內','far','基板沒有到位或放反。',{2:['標記跑到搜尋範圍外面。']}],['標記資料不符','type','叫錯程式或板子改版。',{2:['實際是方形，程式登錄的是圓形。']}]],ok:[[1000,'相機移到標記上方',{hx:1.5,hz:.9,lt:1},0,'標記進入搜尋範圍。'],[1500,'找到標記中心',{q:1},0,'相似度足夠，算出位置補正量。']],chk:['擦乾淨標記，看有沒有氧化或刮傷','確認基板方向和版本','確認擋板位置和基板有貼緊','用標記測試調整光源'],src:'一般影像辨識原理'},
+{id:'code',g:2,n:'條碼讀取失敗',kw:'barcode 二維碼 QR 基板ID 序號',rx:/条码|條碼|二维码|二維碼|バーコード|barcode|基板 ?ID|2D ?code/i,near:'code',i:{...HB},s:[[1000,'相機移到條碼上方',{hx:-.4,hz:.2,lt:1},0,'也可能由外接掃描器讀取。'],[1200,'拍攝並解碼',{q:.7},0,'把線條或方格轉成文字。'],[1200,'讀不出內容',{q:1},1,''],[1200,'等待人員處理',{al:1},1,'沒有條碼，檢查結果無法對應到這片基板。']],
+ c:[['條碼髒污、破損','dirt','線條被遮住。',{2:['中間被髒污蓋住，解不出來。']}],['對比太低','pale','雷射刻印太淺。',{2:['線條和底色太接近。']}],['位置不對','pos','貼歪或程式位置不同。',{2:['讀取範圍只涵蓋到一部分。']}]],ok:[[1000,'相機移到條碼上方',{hx:-.4,hz:.2,lt:1},0,'整個條碼都在範圍內。'],[1400,'解碼完成',{q:1},0,'檢查結果會記錄在這片基板底下。']],chk:['看條碼有沒有髒污或缺損','確認讀取範圍涵蓋整個條碼','確認條碼種類設定','調整光源後再試一次'],src:'一般條碼讀取原理'},
+{id:'link',g:2,n:'相機通訊異常',kw:'camera 相機 連線 取像 影像卡 link down CRC timeout',rx:/相机|相機|摄像|攝像|カメラ|camera|取像|采集|採集|link ?down|CRC|图像.*(超时|失败)/i,near:'link',i:{...HB,hx:.6,lt:1},s:[[1000,'相機連續傳送影像',{},0,'每個畫面都從相機傳到影像卡。'],[1200,'傳輸出現異常',{v:1},1,''],[1300,'取像失敗，停止檢查',{al:1,lt:0},1,'檢查頭來回移動時最容易出現，因為電纜一直在彎曲。']],
+ c:[['傳輸資料錯誤','crc','接頭接觸不良或電纜受損。',{1:['有連上，但資料錯誤次數一直增加。']}],['連線中斷','down','接頭鬆脫或相機沒電。',{1:['連線中斷，完全收不到影像。']}]],ok:[[1500,'影像穩定傳送',{v:1},0,'錯誤次數保持 0。']],chk:['看是固定位置發生，還是隨機發生','關機後重新插緊兩端接頭','檢查拖鏈裡的電纜有沒有磨損','查 CameraCounterLog.csv 的錯誤次數','反覆發生時，備份系統並聯絡原廠'],src:'計數項目取自本機 YRi-V V4.10 的 CameraCounterLog.csv 欄位'},
+{id:'light',g:2,n:'光源檢查 NG',kw:'light 照明 亮度 LED 燈 光量',rx:/光源|照明|灯光|燈光|亮度|光量|light(ing)?\b/i,near:'light',i:{...HB,hx:.2},s:[[900,'移到光源檢查位置',{lt:1},0,'用固定的白板當作比較對象。'],[1500,'逐一點亮，量測亮度',{q:1},0,'H、M、L 各層，分別量紅、綠、藍三色。'],[1200,'亮度低於基準',{v:1},1,''],[1200,'光源檢查 NG',{al:1},1,'亮度變了，顏色和亮度的判定都會跟著飄。']],
+ c:[['其中一層變暗','dim','單層 LED 或驅動異常。',{2:['M 這一層三個顏色都明顯偏低。']}],['灰塵或錫煙','dust','全部一起變暗。',{2:['所有光源都偏低，多半是表面髒污。']}],['LED 老化','old','長時間慢慢下降。',{2:['每一層都略低於基準。']}]],ok:[[900,'移到光源檢查位置',{lt:1},0,'白板保持乾淨。'],[1500,'逐一量測',{q:1,v:1},0,'每個顏色都在基準範圍內。']],chk:['清潔光源罩和鏡頭','清潔校正用白板','清潔後重新執行光源檢查','比對 LightLevelLog.csv 的歷史數值','只有一層偏低時，聯絡原廠'],src:'光源名稱取自本機 YRi-V V4.10 的 LightLevelLog.csv 欄位'},
+{id:'cal',g:3,n:'3D 校正 NG',kw:'calibration 校正 高度 塊規 校準',rx:/校正|校准|校準|キャリブ|calib/i,near:'cal',i:{...HB,bx:-6.2,hx:.5},s:[[900,'移到校正塊上方',{hx:1,hz:.4,lt:1},0,'校正塊的高度是已知的，用來當標準。'],[1600,'八個方向依序投影量測',{pj:1,q:1},0,'每個方向都量一次，再和基準值比較。'],[1200,'差異超出公差',{v:1},1,''],[1200,'3D 校正 NG',{al:1},1,'高度不準，浮起、錫高、引腳浮起都會跟著誤判。']],
+ c:[['校正塊髒污','gauge','髒污的那一側會偏。',{2:['校正塊一側有灰塵，附近幾個方向一起超出。']}],['溫度還沒穩定','warm','全部方向一起偏。',{2:['剛開機，所有方向都偏大。']}],['單一投影機異常','one','只有一個方向偏。',{2:['只有東側超出，其他方向正常。']}]],ok:[[900,'移到校正塊上方',{hx:1,hz:.4,lt:1},0,'校正塊乾淨，溫度也穩定。'],[1600,'八個方向量測',{pj:1,q:1},0,'全部在公差內。'],[900,'校正合格',{v:1},0,'可以開始生產。']],chk:['用無塵布清潔校正塊','暖機後再校正一次','看 Calib3dLog.csv 是哪個方向超出','固定同一方向：清潔該側投影機鏡頭','仍然 NG 時，不要放寬公差，聯絡原廠'],src:'量測方向與欄位取自本機 YRi-V V4.10 的 Calib3dLog.csv'},
+{id:'proj',g:3,n:'3D 投影機異常、3D 雜訊',kw:'projector 投影 條紋 雜訊 noise 3D 影像缺漏',rx:/投影|プロジェクタ|projector|3D.*(噪|雜訊|杂讯|ノイズ|noise)/i,near:'proj',i:{...HB,hx:.6,lt:1},s:[[900,'檢查頭到達檢查位置',{hx:.9,hz:.3},0,'準備量測高度。'],[2600,'輪流投影條紋',{pj:1},1,''],[1300,'高度資料異常',{al:1},1,'高元件旁邊本來就有陰影，少一個方向會更明顯。']],
+ c:[['一個方向沒有投影','dead','機種為 4 或 8 個投影機。',{1:['東側投影機不亮，那一側的高度算不出來。']}],['投影鏡頭髒污','lens','條紋模糊。',{1:['條紋對比變低，高度資料出現雜訊。']}]],ok:[[900,'檢查頭到達檢查位置',{hx:.9,hz:.3},0,'準備量測高度。'],[2600,'輪流投影條紋',{pj:1},0,'每個方向的條紋都清楚，高度資料完整。']],chk:['看是不是固定同一側有雜訊','清潔該方向投影機的鏡頭','重新執行 3D 校正','鏡面或透明元件另外評估 3D 雷射','投影機不亮時，聯絡原廠'],src:'4／8 投影機：原廠型錄 SEBMY21500-07'},
+{id:'laser',g:3,n:'3D 雷射校正 NG（選配）',kw:'laser 雷射 鏡面 透明',rx:/激光|雷射|レーザ|laser/i,near:'laser',i:{...HB,hx:.6},s:[[900,'移到校正位置',{hx:.9,hz:.3},0,'雷射和投影量同一個物件。'],[2200,'雷射線掃描',{la:1,q:1},0,'逐線量出高度，組成表面形狀。'],[1200,'兩種結果對不上',{v:1},1,'雷射量到的位置和投影不同，需要重新校正。'],[1200,'雷射校正 NG',{al:1,la:0},1,'鏡面和透明元件的高度會不準。']],one:'off',ok:[[900,'移到校正位置',{hx:.9,hz:.3},0,'準備掃描。'],[2200,'雷射線掃描',{la:1,q:1},0,'和投影結果重合。']],chk:['清潔雷射窗口和校正塊','先完成一般 3D 校正','再重新做雷射校正','不要直視雷射，也不要拆開護蓋'],src:'比較 3D 與雷射的 X、Y、Z：本機 CalibLaser3dLog.csv 欄位'},
+{id:'org',g:4,n:'回原點失敗',kw:'原點 origin 歸零 復歸 初始化',rx:/原点|原點|origin|homing|初始化/i,near:'org',i:{hx:1.6,hz:.8},s:[[1000,'開始回原點',{q:.15},0,'開機或急停後，軸要先找到起點。'],[1600,'往原點移動',{q:1,hx:-2.4,hz:-1.2},1,''],[1200,'找不到原點，停止',{al:1},1,'位置不確定，機台不允許自動運轉。']],
+ c:[['路徑上有異物','block','軸被擋住。',{1:['軸碰到異物，到不了原點。',{q:.6,hx:-.6,hz:-.3}]}],['原點感測器異常','sens','軸到了，訊號沒來。',{1:['軸已經到達，感測器卻沒有反應。']}]],oview:'servo',ok:[[1000,'開始回原點',{q:.15},0,'確認機內沒有障礙物。'],[1600,'到達原點',{q:1,hx:-2.4,hz:-1.2},0,'感測器有訊號，座標歸零。']],chk:['按急停後，看機內有沒有工具或基板','用手慢慢推軸，感覺有沒有卡住','清潔原點感測器','復位後再回一次原點'],src:'一般伺服原理'},
+{id:'servo',g:4,n:'X、Y 軸伺服異常',kw:'servo 伺服 過負荷 軸 馬達 偏差 overload',rx:/伺服|サーボ|servo|[XYZ] ?轴|[XYZ] ?軸|[XYZ][- ]?axis|过载|過負荷|过负荷|电机|馬達|overload|极限|極限/i,near:'servo',i:{...HB,hx:-2.4,hz:-.8},s:[[1100,'下達移動指令',{q:.45,hx:-.8,hz:-.3},0,'馬達帶動檢查頭，跟著指令走。'],[1100,'移動受阻',{q:.7,lag:.5,hx:-.2},1,''],[1000,'實際位置落後',{q:.95,lag:.75},1,'指令繼續往前，檢查頭卻跟不上。'],[1200,'誤差超過上限，停機',{al:1},1,'軸停止，避免機構受損。']],
+ c:[['碰到異物','block','基板翹起或工具遺留。',{1:['檢查頭碰到障礙物。']}],['滑軌太緊','dry','潤滑不足或有髒污。',{1:['滑軌阻力變大，馬達負載升高。']}],['驅動器或電纜異常','drv','看驅動器代碼。',{1:['馬達出力不足，或位置回授中斷。']}]],ok:[[1300,'下達移動指令',{q:.5,hx:-.4,hz:0},0,'馬達帶動檢查頭。'],[1300,'實際位置跟著指令',{q:1,hx:1.6,hz:.6},0,'兩條線幾乎重疊。']],chk:['按急停後，看軸附近有沒有異物','用手移動，感覺有沒有卡住','看滑軌和螺桿的潤滑','記錄軸名和驅動器代碼','反覆發生時，聯絡原廠'],src:'一般伺服原理'},
+{id:'stop',g:5,n:'連續不良停機',kw:'連續 NG 停機 不良率 警告',rx:/连续|連續|不良率|NG ?停止|連続|consecutive/i,near:'scr',i:{...HB},s:[[1200,'同一位置出現 NG',{q:.2,lt:1},0,'偶爾一片不良，機台會繼續。'],[1800,'後面幾片也一樣',{q:1},1,'同一顆元件一直 NG，多半是前站出了問題。'],[1300,'達到設定片數，停機',{al:1},1,'先確認是真不良還是誤判。']],one:'ng',ok:[[1500,'偶發不良',{q:.3},0,'沒有達到停機片數，繼續生產。']],chk:['看連續 NG 的是哪個位置','真不良：通知前站停線確認','誤判：調整元件庫','處理完再清除計數'],src:'一般生產管理邏輯'},
+{id:'wait',g:5,n:'等待複判',kw:'判定 二次判定 複判 覆判 repair station 遠端判定',rx:/判定|复判|複判|覆判|確認待ち|judg/i,near:'scr',i:{...HB},s:[[1000,'機台判定有 NG',{q:.4},0,'影像送到複判畫面。'],[1500,'等待人員判定',{q:.8},0,'可以在機台、複判站或遠端處理。'],[1300,'一直沒有人處理',{v:1},1,'基板停在機內，產線跟著等待。'],[1000,'黃燈提示等待',{al:1},1,'先完成判定，基板才會傳出。']],one:'no',ok:[[1500,'人員判定完成',{q:1,v:1},0,'基板放行。'],[1200,'基板傳出',{cl:0,st:0,bx:6.2},0,'結果記錄到系統。']],chk:['到複判畫面完成判定','確認複判站有開機、程式有執行','確認網路正常','誤判太多時，先調整元件庫'],src:'一般 AOI 作業流程'},
+{id:'disk',g:5,n:'磁碟空間不足',kw:'硬碟 容量 儲存 disk SSD 影像',rx:/磁盘|磁碟|硬盘|硬碟|容量|空间不足|空間不足|ディスク|disk/i,near:'scr',i:{...HB},s:[[2000,'影像和資料持續累積',{q:1},0,'每片基板都會留下影像和量測值。'],[1200,'超過警告線',{},1,''],[1300,'出現容量警告',{al:1},1,'空間用完後，新的結果會存不進去。']],
+ c:[['超過警告線','warn','還能生產，要盡快清理。',{1:['使用量超過 90%。']}],['幾乎用完','full','可能無法存檔。',{1:['只剩很少空間，存檔可能失敗。']}]],ok:[[2000,'備份並清除舊影像',{q:1},0,'空間恢復，可以繼續儲存。']],chk:['先備份需要保留的影像','從機台軟體刪除舊影像，不要直接刪系統檔案','設定影像自動刪除天數','看 NG 影像是否異常變多'],src:'90% 為本機 YRi-V V4.10 設定檔的初始值 DiskCapacityWarning'},
+{id:'net',g:5,n:'網路、資料庫連線失敗',kw:'network 伺服器 server LAN IP 資料庫 SPC iProDB 複判站',rx:/网络|網路|服务器|伺服器|数据库|資料庫|连接失败|連線失敗|通信|通訊|サーバ|通信エラー|network|server|database|connection/i,near:'scr',i:{...HB},s:[[1200,'送出檢查結果',{q:.5},0,'結果送到資料庫和複判站。'],[1300,'連線中斷',{v:1},1,''],[1200,'顯示連線錯誤',{al:1},1,'檢查機本身可能沒壞，先查網路。']],
+ c:[['網路線鬆脫','cable','接頭燈不亮。',{1:['檢查機到交換器之間斷線。']}],['對方電腦沒開','srv','伺服器或複判站關機。',{1:['網路正常，但對方沒有回應。']}],['IP 或路徑設定錯誤','ip','換電腦或改設定後常見。',{1:['位址不對，找不到對方。']}]],ok:[[1800,'送出檢查結果',{q:1,v:1},0,'對方收到並儲存。']],chk:['看網路接頭的燈有沒有亮','確認伺服器和複判站有開機','核對外部網路 IP 設定','只有一台異常：查該機；全部異常：查伺服器'],src:'一般網路原理'},
+{id:'data',g:5,n:'程式或元件庫讀取失敗',kw:'檔案 程式 元件庫 library 找不到 檢查資料',rx:/元件库|元件庫|零件库|程序.*(不存在|读取|讀取|失败)|检查数据|檢查資料|文件|檔案|ライブラリ|library|file|读取失败|讀取失敗/i,near:'scr',i:{},s:[[1000,'叫出檢查程式',{q:.2},0,'依機種讀入檢查資料。'],[1800,'逐項讀取',{q:1},1,''],[1200,'讀取失敗',{al:1},1,'資料不完整，不能開始檢查。']],
+ c:[['元件庫不存在','lib','元件名稱對不到。',{1:['有元件沒有對應的元件庫。']}],['程式檔不存在','file','路徑或檔名改變。',{1:['找不到檢查程式檔案。']}]],ok:[[1800,'逐項讀取',{q:1},0,'全部讀取完成，可以生產。']],chk:['確認程式名稱和版本','確認元件名稱有對應元件庫','程式放在伺服器時，先查網路','從備份復原前，先保留目前檔案'],src:'一般資料讀取流程'},
+{id:'pass',g:5,n:'密碼錯誤',code:733,cn:'密码错误！',kw:'733 password 操作員 登入 權限',rx:/密码|密碼|パスワード|password|权限|權限/i,near:'scr',i:{...HB},s:[[1000,'切換操作員',{q:.2},0,'調整設定前，要先切換到有權限的操作員。'],[1200,'輸入密碼',{q:1},0,'注意大小寫和輸入法。'],[1300,'密碼不符',{v:1,al:1},1,'密碼不對，權限維持不變。']],one:'bad',ok:[[1200,'輸入密碼',{q:1},0,'密碼正確。'],[1000,'權限切換完成',{v:1},0,'可以使用對應的功能。']],chk:['確認選對操作員','確認大寫鎖定和輸入法','忘記密碼時，找機台管理者'],src:'訊息取自本機 YRi-V V4.10 的 ErrLog.csv（733）'},
+{id:'off',g:5,n:'關機確認',code:3053,cn:'关机确认',kw:'3053 關機 shutdown 結束',rx:/关机|關機|シャットダウン|shut ?down/i,near:'scr',i:{},s:[[1000,'按下關機',{q:.4},0,'這是確認訊息，不是故障。'],[1400,'畫面詢問是否關機',{v:1},1,'還在生產，或機內有基板時，先選「否」。'],[1300,'處理完再關機',{},1,'要用機台軟體關機，不要用 Windows 的關機功能。']],one:'ask',ok:[[1200,'機內沒有基板',{q:.4},0,'生產已經結束。'],[1400,'選「是」，等待關閉',{v:1},0,'完全關閉後，再切斷電源。']],chk:['確認機內沒有基板','確認資料已經儲存','選「是」後，等畫面完全關閉','不要用 Windows 關機'],src:'訊息取自本機 YRi-V V4.10 的 OperatorLog.csv（No.3053）；關機方式：原廠安裝程序書'}
+];
+/* ---- 合併成同一種格式 ---- */
+const NG_RX={miss:/欠品|缺件|缺少元件|漏件|missing/i,shift:/位置ズレ|位置偏|偏移|shift/i,fall:/倒れ|倾倒|傾倒/,flip:/反転|反转|正反|翻面/,pol:/極性|极性|polarity/i,pos:/位置補正|位置补正/,bridge:/ブリッジ|桥接|橋接|短路|bridge/i,adj:/隣接|异物|異物|foreign/i,over:/はみ出|偏出/,lift:/チップ浮|ボディ浮|元件浮|本体浮|tombstone/i,llift:/リード浮|引脚浮|引腳浮|lead lift/i,dat:/高さ基準|高度基准|高度基準/,red:/赤目|露铜|露銅/,none:/未はんだ|未焊|無錫/,fil:/フィレット|fillet|锡量|錫量/i,wet:/不塗れ|不濡れ|沾锡|沾錫|润湿/,blk:/黒異物|黑色异物/,ball:/はんだボール|锡珠|錫珠|锡球|solder ball/i};
+const GN_=['安全、氣源、溫度','基板傳送','相機與光源','3D 量測','X、Y 軸','資料與畫面'],NC={miss:0,shift:0,fall:0,flip:0,pol:0,pos:2,bridge:1,adj:0,over:2,lift:0,llift:2,dat:2,red:1,none:1,fil:1,wet:1,blk:1,ball:1};
+const TP=[...NG.map(t=>({...t,ng:1,near:'ng',cat:NC[t.id],...ngSteps(t),src:`原廠零件庫手冊 SI2407001J-000 第 ${t.sec} 節`,rx:NG_RX[t.id]})),...MC.map(t=>({...t,cat:3+t.g}))];
+const CATS=['NG：元件','NG：焊錫','NG：引腳與高度',...GN_];
+
+let M3=null;try{M3=Yri3($('c3'))}catch(e){console.error(e)}if(!M3)$('v3').hidden=true;
+const ease=k=>k<.5?2*k*k:1-2*(1-k)*(1-k);
+/* cur.t 主題；cur.r 履歷中的一筆訊息（可為 null） */
+let cur={t:null,r:null,good:false,ci:0,why:''},slow=false,steps=[],states=[],i=0,t0=0,run=!still,last=0,F=null,snap=true;
+function load(){const c=cur.t;if(!c)return;const ca=!cur.good&&c.c?c.c[cur.ci]:null;cur.why=cur.good?'':ca?ca[1]:c.one||'';steps=cur.good?c.ok:c.s;
+ if(ca)steps=steps.map((x,n)=>{const o=ca[3][n];return o?[x[0],o[2]||x[1],{...x[2],...o[1]},x[3],o[0]]:x});
+ $('why').hidden=!ca;$('why').innerHTML=ca?`<span>${c.ng?'先分辨':'可能原因'}</span>`+c.c.map((x,n)=>`<button data-c="${n}" aria-pressed="${n===cur.ci}">${x[0]}</button>`).join(''):'';
+ let s={...P0,...(cur.good?c.oi||c.i:c.i),w:c.near};states=[s];for(const x of steps)states.push(s={...s,...x[2]});
+ $('steps').innerHTML=steps.map((x,n)=>`<li><button data-i="${n}" class="${x[3]?'x':''}">${n+1}. ${x[1]}</button></li>`).join('');$('bad').setAttribute('aria-pressed',!cur.good);$('ok').setAttribute('aria-pressed',cur.good);$('play').textContent=run?'暫停':'播放';snap=true;
+ go(run?0:Math.max(0,cur.good?steps.length-1:steps.findIndex(x=>x[3])))}
+function go(n){i=n;t0=0;[...$('steps').querySelectorAll('button')].forEach((b,k)=>k===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('cn').textContent=`${n+1} / ${steps.length}`;$('ct').textContent=steps[n][1];$('cd').textContent=steps[n][4]||'';$('cap').className=steps[n][3]?'x':'';frame(run?0:1)}
+function frame(k){const a=states[i],b=states[i+1],e=ease(k),s={};for(const x in a)s[x]=DISC.includes(x)?b[x]:a[x]+(b[x]-a[x])*e;F=s;const v=NEAR[s.w];$('nt').textContent='近看：'+v[0];$('ng').innerHTML=v[1](s,cur.why,cur.t)}
+function tick(n){const dt=Math.min(60,n-last);last=n;if(cur.t){if(run){T+=dt;t0+=slow?dt/2:dt;const d=steps[i][0],h=i===steps.length-1?2800:1400;if(t0>d+h)go((i+1)%steps.length);else frame(Math.min(1,t0/d))}
+ if(M3&&F){E3.labels($('l3'),M3p,M3.draw(F,{T,why:cur.why,msg:cur.r?cur.r.k:cur.t.n,still,snap},dt));snap=false}}requestAnimationFrame(tick)}
+const M3p=M3&&{proj:M3.proj};
+const vmode=m=>{M3.mode(m);$('vk').hidden=m!=='all';$('vf').setAttribute('aria-pressed',m!=='all');$('va').setAttribute('aria-pressed',m==='all')};
+$('vf').onclick=()=>vmode('follow');$('va').onclick=()=>vmode('all');$('vk').onclick=()=>{$('vk').textContent=M3.look()?'看正面':'看後面'};$('zi').onclick=()=>M3.orb.zoom(.84);$('zo').onclick=()=>M3.orb.zoom(1.19);
+const halt=()=>{run=false;$('play').textContent='播放'};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){halt();go(+b.dataset.i)}};
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'暫停':'播放';if(run)go(i===steps.length-1?0:i)};
+const jump=d=>{halt();go((i+d+steps.length)%steps.length)};$('prev').onclick=()=>jump(-1);$('next').onclick=()=>jump(1);$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+$('why').onclick=e=>{const b=e.target.closest('button');if(b){cur.ci=+b.dataset.c;load();$('why').querySelector(`[data-c="${cur.ci}"]`).focus()}};
+$('bad').onclick=()=>{cur.good=false;load()};$('ok').onclick=()=>{cur.good=true;load()};
+/* ---------- 履歷 ---------- */
+const FIRST=['laser','off','pass','disk'],ORD=[...FIRST.map(id=>TP.find(t=>t.id===id)),...TP.filter(t=>!t.ng&&!FIRST.includes(t.id)),...TP.filter(t=>t.ng)];
+/* 有代碼的主題先比代碼＋原文；其餘只比文字 */
+const match=(k,m)=>TP.find(t=>t.code===+k&&t.rx.test(m))||ORD.find(t=>t.rx.test(m))||null;
+function csv(t){const R=[];let r=[],f='',q=false;for(let n=0;n<t.length;n++){const c=t[n];if(q){if(c==='"'){if(t[n+1]==='"'){f+='"';n++}else q=false}else f+=c}else if(c==='"'&&!f)q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[n+1]==='\n')n++;r.push(f);R.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
+function decode(b){const u=new Uint8Array(b);if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(b);for(const e of['utf-8','gb18030','shift_jis','big5'])try{return new TextDecoder(e,{fatal:true}).decode(b)}catch{}return new TextDecoder().decode(b)}
+/* YRi-V 履歷格式（V1.01）：時間、程式名、批次、代碼、訊息、詳細、操作員… */
+function parse(text){const m=new Map();let n=0,bad=0;for(const r of csv(text)){if(!/^\d{4}[\/-]\d/.test(r[0]||''))continue;const k=(r[3]||'').trim();if(!/^\d+$/.test(k)){bad++;continue}n++;const x=(r[4]||'').trim(),id=k+'|'+x,o=m.get(id)||{k,m:x,d:'',n:0,at:''};o.n++;if(r[0]>=o.at){o.at=r[0];o.d=(r[5]||'').trim()}m.set(id,o)}return{rows:[...m.values()].sort((a,b)=>b.n-a.n),n,bad}}
+let LOG=[];const KEY='yriv-errlog';try{LOG=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+const setLog=()=>{LOG.forEach(r=>r.t=match(r.k,r.m));$('clr').hidden=!LOG.length};setLog();
+async function take(f){if(!f)return;let p;try{p=parse(decode(await f.arrayBuffer()))}catch{$('ios').textContent='檔案讀不出來，請重新匯出。';return}
+ if(!p.rows.length){$('ios').textContent='找不到錯誤紀錄。請確認選的是 YRi-V 的 ErrLog.csv。';return}
+ LOG=p.rows;setLog();let kept=true;try{localStorage.setItem(KEY,JSON.stringify(LOG.map(({t,...r})=>r)))}catch{kept=false}
+ $('ios').textContent=`已讀取 ${p.n} 筆，共 ${LOG.length} 種訊息，其中 ${LOG.filter(r=>r.t).length} 種有動畫。`+(p.bad?`另有 ${p.bad} 筆沒有代碼，已略過。`:'')+(kept?'':'關閉頁面後需要重新載入。');cat=-1;$('q').value='';search()}
+$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+$('clr').onclick=()=>{LOG=[];try{localStorage.removeItem(KEY)}catch{}setLog();$('ios').textContent='已清除。';search()};
+const io=$('io');io.ondragover=e=>{e.preventDefault();io.classList.add('drag')};io.ondragleave=()=>io.classList.remove('drag');io.ondrop=e=>{e.preventDefault();io.classList.remove('drag');take(e.dataTransfer.files[0])};
+/* ---------- 查詢 ---------- */
+const nor=s=>s.toLowerCase().replace(/攝像機|攝影機|照相機/g,'相機').replace(/零件|部品/g,'元件').replace(/焊錫/g,'錫').replace(/雷射|激光/g,'雷射').replace(/硬碟/g,'磁碟').replace(/電路板|pcb/g,'基板').replace(/\s+/g,' ').trim();
+const IDX=TP.map(t=>nor([t.n,t.jp||'',t.cn||'',t.kw,t.code||''].join(' '))),BODY=TP.map(t=>nor([...t.s.map(x=>x[1]+x[4]),...(t.c||[]).map(c=>c[0]+c[2]),...t.chk].join(' ')));
+let cat=-1,shown=[];$('cats').innerHTML=CATS.map((c,n)=>`<button data-n="${n}" aria-pressed="false">${c}</button>`).join('');
+const tag=t=>t.code?String(t.code):t.ng?'NG':'機台';
+function show(t,r=null){cur.t=t;cur.r=r;cur.good=false;cur.ci=0;const c=r?r.k:t.code;$('code').textContent=c||(t.ng?'NG':'機台');$('code').className=c?'':'t';
+ $('zh').textContent=r?r.m||'（沒有訊息文字）':t.n;$('en').textContent=r?(t?'對應動畫：'+t.n:''):[t.cn,t.jp].filter(Boolean).join('　');
+ $('meta').textContent=r?`發生 ${r.n} 次，最近一次 ${r.at}`:t.ng?'檢查項目的不良判定，畫面上不一定有代碼':t.code?'機台訊息':'機台訊息。各軟體版本的代碼和用字可能不同';
+ document.body.classList.toggle('noani',!t);$('none').hidden=!!t;for(const b of $('list').children)b.setAttribute('aria-current',shown[+b.dataset.k]?.r===r&&shown[+b.dataset.k]?.t===t);
+ if(!t){$('off').innerHTML=r.d?`<h3>履歷的詳細內容</h3><p>${esc(r.d)}</p>`:'';$('chk').innerHTML='';return}
+ $('kind').textContent=(r?'依訊息文字比對，請再確認：':'')+t.n;
+ $('off').innerHTML=(r&&r.d?`<h3>履歷的詳細內容</h3><p>${esc(r.d)}</p>`:'')+(t.ng?`<h3>機台怎麼判斷</h3><p>${t.see}</p><p>${t.rule}</p><h3>真不良和${t.pass?'漏判':'誤判'}的差別</h3><p><b>真的不良：</b>${t.r}</p><p><b>${t.pass?'漏判':'誤判'}：</b>${t.f}</p>`:`<h3>發生什麼事</h3><p>${t.s.filter(x=>x[3]&&x[4]).map(x=>x[4]).join('')}</p>`+(t.c?`<h3>可能原因</h3>${t.c.map(x=>`<p><b>${x[0]}：</b>${x[2]}</p>`).join('')}`:''))+`<p class="src">依據：${t.src}</p>`;
+ $('chk').innerHTML=`<h3>現場檢查順序</h3>${t.chk.map((x,n)=>`<label class="ck"><input type="checkbox" id="c${n}"><span>${x}</span></label>`).join('')}<p class="src">一般經驗整理，不是原廠步驟。伸手進機內前，先按急停，確認軸已停止。</p>`;load()}
+function list(a){shown=a;$('list').innerHTML=a.map((x,n)=>`<button data-k="${n}" aria-current="${cur.t===x.t&&cur.r===x.r}"><b>${esc(x.r?x.r.k:tag(x.t))}</b><span>${esc(x.r?x.r.m||'（沒有訊息文字）':x.t.n)}${x.r?`<small>${x.r.n} 次${x.t?'':'，沒有對應動畫'}</small>`:''}</span></button>`).join('')}
+function find(q){const w=nor(q).split(' '),L=LOG.filter(r=>/^\d+$/.test(q.trim())?r.k.startsWith(q.trim()):w.every(x=>nor(r.m+' '+r.d+' '+r.k).includes(x))).map(r=>({t:r.t,r})),a=[],b=[];TP.forEach((t,k)=>{if(w.every(x=>IDX[k].includes(x)))a.push({t,r:null});else if(w.every(x=>IDX[k].includes(x)||BODY[k].includes(x)))b.push({t,r:null})});return[...L,...a,...b]}
+let deb;function search(){const q=$('q').value;document.body.classList.toggle('find',!!q.trim()||cat>=0);[...$('cats').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===cat));
+ if(q.trim()){const a=find(q);$('lt').textContent=a.length?`找到 ${a.length} 筆`:/^\s*\d+\s*$/.test(q)?'沒有這個代碼。請載入 ErrLog.csv，或改用畫面上的訊息文字查':'找不到。請改用較短的關鍵字';list(a);return}
+ if(cat>=0){const a=TP.filter(t=>t.cat===cat).map(t=>({t,r:null}));$('lt').textContent=`${CATS[cat]}：${a.length} 筆`;list(a);return}
+ if(LOG.length){$('lt').textContent=`機台履歷：${LOG.length} 種訊息，依次數排列`;list(LOG.map(r=>({t:r.t,r})));return}
+ $('lt').textContent=`全部：${TP.length} 筆`;list([...TP.filter(t=>!t.ng),...TP.filter(t=>t.ng)].map(t=>({t,r:null})))}
+$('q').oninput=()=>{cat=-1;clearTimeout(deb);deb=setTimeout(search,150)};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;cat=cat===n?-1:n;$('q').value='';search()};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();clearTimeout(deb);search();const b=$('list').firstElementChild;if(b)b.click()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=shown[+b.dataset.k];show(x.t,x.r);if(innerWidth<=820)$('art').scrollIntoView();else scrollTo(0,0)};
+search();show(TP.find(t=>t.id==='mark'));requestAnimationFrame(tick);
+}
+</script></body></html>
